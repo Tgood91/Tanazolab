@@ -37,3 +37,60 @@ IRL sourcing, every category decided — not hedged to a sensible middle.
 - Kimi briefs for the other seven
 
 *Collect the set. Spec it properly. Drive it in Calgary first.*
+
+## Every build, in full
+
+### 1. Nissan Silvia K's S13 (1991)
+RB26 + OS Giken OS-88 sequential. The OS-88 is a BNR32/BCNR33 AWD box that
+bolts to a transfer case, so the RWD S13 needs it locked/blanked or an
+OS Giken RWD tail — which drives a custom measured driveshaft.
+R33 R200 rear 4.111:1 + Super Lock NS201-HA. S13 29-spline axles are not
+assumed to mate to the GT-R diff. OS-88 R3C clutch is 26-spline — a standard
+RB26 clutch will not fit. Custom crossmember/tunnel. Road speed via
+wheel-speed/GPS, not Nissan VSS. Brakes: Endless 6-pot monoblock front
+calipers on 355mm two-piece floating rotors — the JDM halo pick.
+
+### 2. Toyota Celica GT-Four ST205
+AWD + 4WS graft. Toyota never sold 4WS+AWD together (4WS was the JDM ST183
+FWD), so the sheet grafts ST183 dual-mode 4WS onto the ST205 GT-Four:
+~550 awhp, custom rear subframe, lock-out switch. ST185-vs-ST205 still open.
+
+### 3. Honda Prelude Si 4WS BA5
+The 4WS car: BA5 mechanical rear-steer, H22A ~450 whp sheet. No factory AWD,
+and grafting it fights the 4WS rear box. Honest flags: H22 mounts and 4WS
+rear boxes are fabrication / OEM-used-only territory.
+
+### 4. Mitsubishi Galant VR-4 E39A
+4G63T AWD sedan — Evo's father. Factory AWD + 4WS era car, front-to-back
+IRL sourcing with chassis/VIN format and engine stamp.
+
+### 5. Mitsubishi 3000GT VR-4 / GTO Z16A
+Twin-turbo V6, AWD, AWS, active aero. The technology flagship of the set.
+
+### 6. Nissan Skyline GT-R BNR32
+RB26DETT, ATTESA E-TS. Godzilla. Donor logic for half the set's drivetrain
+decisions (OS-88, R200, Super Lock).
+
+### 7. Honda CRX EF8 SiR (1989)
+First VTEC car ever sold. B16A first-gen: 1,595cc, 81x77.4, 10.2:1,
+160 PS @ 7,600, VTEC at 4,500, redline 8,000 — 100 hp/litre in 1989 in a
+~970 kg double-wishbone coupe. NA screamer expansion: B20 VTEC, 250 whp,
+9,200 rpm, ~920 kg, real-life Mugen PRO.II widebody (Chargespeed EF8 carbon
+spoiler as alternative).
+
+### 8. Nissan Skyline GT-R BNR34
+All twelve completion categories decided: square 275/35R18 Yokohama A052s
+(staggered would fight ATTESA), no MAF (F-CON V Pro is MAP-based), ATTESA
+transfer + front-diff fluids added, exact 8-can driveline fluid order sourced.
+11 NISMO wishes equipped incl. Super Coppermix Twin 3002B-RRR47-C.
+NISMO buckets / 5-point harnesses / aluminium cage equipped — with the
+corrections that RB26 uses a timing belt not chain, and an aluminium cage
+is not FIA-legal. Kimi 3D design brief saved.
+
+## The garage
+Behemoth Garage (Space, live 2026-12-13): all 8 cars seeded from the build
+sheets, 149 parts with exact part numbers, three modes — Garage Game
+(equip/unequip, wish priorities, completion %), Build Tracker (VIN/chassis
+format, engine stamp, have/ordered/wish, safety flags), Drive the Map
+(Huntington Hills, Huntercrest Rd spawn, magenta alleys, WASD + phone
+pedals, 50m+ verification, Copy Log / Copy JSON export).
