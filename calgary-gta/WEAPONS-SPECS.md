@@ -4,7 +4,7 @@ Exported 2026-12-18. Cards win over tables. 1 Silver = 1 in-game $ = $0.005 USDC
 ## WIRED IN GAME (live)
 | Weapon | Type | Mag | Damage | vs Teflon | Fire mode | Notes |
 |---|---|---|---|---|---|---|
-| Mythical Black Draco 7.62mm | Automatic rifle | 32 | -15 HP | -10 | Full-auto ~600 rpm | Mythical tier |
+| Mythical Black Draco 7.62mm | Automatic rifle | 32 | -45 HP | -45 (ignores Teflon) | Full-auto ~600 rpm | Mythical tier |
 | .223 Carbine | Carbine | 21 | -12 HP | -10 | Semi/burst | Armour-piercing pick; barely loses damage vs Teflon |
 | Glizzy19 (Glock 19) | Pistol | 18 | -10 HP | -8 | Semi | Reliable sidearm |
 
