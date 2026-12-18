@@ -1,0 +1,14 @@
+[
+  { "fn": "payForLogs", "input": [0], "expected": 0 },
+  { "fn": "payForLogs", "input": [1], "expected": 145 },
+  { "fn": "payForLogs", "input": [10], "expected": 1450 },
+  { "fn": "payForLogs", "input": [-3], "expected": 0 },
+  { "fn": "silverToUsdcMicro", "input": [1], "expected": 5000 },
+  { "fn": "silverToUsdcMicro", "input": [1000], "expected": 5000000 },
+  { "fn": "silverToUsdcMicro", "input": [0], "expected": 0 },
+  { "fn": "canAfford", "input": [2400, 2400], "expected": true },
+  { "fn": "canAfford", "input": [2199, 2200], "expected": false },
+  { "fn": "applyFee", "input": [10000, 25], "expected": 9975 },
+  { "fn": "applyFee", "input": [10000, 0], "expected": 10000 },
+  { "fn": "applyFee", "input": [0, 100], "expected": 0 }
+]
