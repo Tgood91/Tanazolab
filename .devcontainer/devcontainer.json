@@ -1,0 +1,16 @@
+{
+  "name": "Tanazolab",
+  "image": "mcr.microsoft.com/devcontainers/universal:2",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "dbaeumer.vscode-eslint",
+        "esbenp.prettier-vscode",
+        "JuanBlanco.solidity",
+        "sumneko.lua",
+        "fwcd.kotlin"
+      ]
+    }
+  },
+  "postCreateCommand": "node --version && python3 --version && git --version"
+}
