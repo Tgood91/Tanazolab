@@ -48,7 +48,7 @@ RPEEG 10,017 = $50.09. Teflon 2,400 Silver = $12 real.
 | Stampede Lever-Action .30-30 | 6 | -14 | -11 | 4,403 | Calgary cowboy rifle, slow cycle |
 | Bow River SMG 9mm | 32 | -8 | -6 | 2,777 | Fast spray, close range |
 | Chinook Crossbow | 1 | -16 | -13 | 3,403 | Silent, slow reload |
-| Prairie Sawed-Off | 2 | -18 close / -6 far | -12 | 1,999 | Point-blank devastation |
+| Prairie Sawed-Off | 2 | -18 close / -6 far | -12 close / -4 far | 1,999 | Point-blank devastation |
 | Foothills Hunting Rifle .308 | 5 | -15 | -12 | 4,999 | Scoped, Winchesstar rival |
 | Glizzy Switch (auto) | 33 ext. | -9 | -7 | 3,333 | Full-auto Glizzy19 variant, wild recoil |
 | Taser / Stun Baton | — | 0 HP, stun 3s | Ignores | 777 | Non-lethal RP tool |
@@ -57,4 +57,4 @@ RPEEG 10,017 = $50.09. Teflon 2,400 Silver = $12 real.
 | Nickel-Plated Engraved Highfield 9mm | 8 | -9 | -7 | 1,111 | Showpiece pistol |
 | Desert Eagle .50 | 8+1 chamber | -14 | -10 | 5,555 | 6 kg, 200g rounds |
 | .22 Magnum Long Rifle | 5 | -4 | -1 | 777 | Small-game rifle |
-| AR-15 .223 | 32 side clip holder | -13 | -11 | 4,777 | 4 kg, swing-back stock |
+| AR-15 .223 | 32 side clip holder | -13 | -10 | 4,777 | 4 kg, swing-back stock |
