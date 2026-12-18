@@ -1,3 +1,134 @@
-# calgary-gta
+# Grand Theft Calgary — 403 / YYC Edition
 
-Log code here.
+> **Stampede City, YYC Edition.**
+> A drivable, playable open-world map of Calgary and the roads that connect it to the rest of Canada — and beyond — built street by street, alley by alley, bridge by bridge.
+
+Calgary GTA (403/YYC Edition) is an in-development open-world driving and roleplay game set in Calgary, Alberta — area code **403**, airport code **YYC**. It started as a GTA RP server build and grew into one spread-out, continuous map: all four quadrants of Calgary, the Trans-Canada Highway west to the coast and east across the country, and the American cities its culture is in conversation with — Atlanta and Chicago — all driveable in a single world, in a single session, on a phone.
+
+This is not a screenshot project. Every street, alley, and bridge in the game is a **verifiable** piece of geography: named, counted, driven, and checked off in a live coverage system. When the game says a road exists, you can drive it. When it says 96% complete, that number comes from the save file, not from marketing.
+
+---
+
+## The World
+
+### Calgary — all four quadrants
+
+The heart of the map is Calgary itself: **NW, NE, SW, and SE**, built out neighbourhood by neighbourhood — 66 neighbourhoods, 129 streets, 113 alleys, and 11 bridges across the Bow and Elbow rivers, for **253 verifiable Calgary segments** in total.
+
+- **Spawn: Huntington Hills, NW** — a real neighbourhood, mapped down to its real street names: Huntercrest Road, Hunterview Drive, 64 Avenue NW.
+- **Downtown core** — pseudo-3D extruded towers between 14 Street and Deerfoot Trail, Bow River to 17 Avenue, skinned with real facade textures: lit night windows, dark glass, dense teal, concrete frame. Brick low-rise in Beltline, East Village, and Inglewood; concrete mid-rise on the west downtown and north bank; rooftop beacons; and the **Calgary Tower standing at 9 Avenue**, where it belongs.
+- **Alleys behind nearly every street** — because a Calgary game without back alleys isn't Calgary. 108 of 113 alleys already driven and verified.
+- **SW quadrant: 70/70 complete.** Every street, alley, and bridge in the southwest has been driven and checked off.
+
+### The highways — Canada, coast to coast
+
+Calgary doesn't sit in a vacuum, and neither does this map.
+
+- **Hwy 1, the Trans-Canada** — a full west-to-east Canada band across the map, textured by role: dashed mainline, worn and patchwork sections, no-passing zones, fresh-paved Fraser Valley, pullout aprons at Vancouver, Hope, the snowshed, Coquihalla Summit, Kamloops, and Rogers Pass.
+- **The Coquihalla (Hwy 5)** — the 1,244 m summit climb, rust-stained on the way up, no-passing on the way down. Built by someone who has driven it in real life and grades the elevation feel against memory.
+- **12 more Canadian highways** — 24 Canada segments in total.
+- **Grande Prairie to Nova Scotia** — a full cross-country route in 9 legs, marked with amber chevrons: Hwy 43 to Edmonton, the QEII to Calgary, and on east. Seven of nine legs driven.
+
+### Atlanta 1017 and Chicago 312
+
+The map also carries the two American cities in its DNA:
+
+- **Atlanta 1017 — 240/240 COMPLETE.** 132 streets and bridges, 108 alleys, every one driven and verified, including a 133-metre West End alley measured to the metre. Atlanta was finished first, and it set the standard: nothing counts until it's driven.
+- **Chicago 312** and **Mount 770** round out the world, with bridges and alleys filling the middle band between cities.
+
+### Coverage — the honest scoreboard
+
+| Region | Verified |
+|---|---|
+| **Whole map** | **577 / 601 (96.0%)** |
+| Calgary | 242 / 253 |
+| SW | 70 / 70 complete |
+| NW | 56 / 57 |
+| NE | 54 / 60 |
+| SE | 62 / 66 |
+| Atlanta 1017 | 240 / 240 complete |
+| Canada highways | 17 / 24 |
+| GP to Nova Scotia route | 7 / 9 legs |
+| Total distance driven in testing | 372,513 m |
+
+24 segments left: 11 in Calgary, 7 on the Canada highways, 6 across Chicago/Mount/other. The last Calgary pieces have names — Stoney Trail North, Skyview Ranch Road, Abbeydale Drive, Copperfield Boulevard, Auburn Bay Boulevard, the Langevin Bridge, and a handful of alleys measured in single-digit metres. The finish line is a list, not a vibe.
+
+---
+
+## Gameplay
+
+### Driving first
+
+This is a driving game at its core, tuned for a phone:
+
+- **57 vehicles across 18 classes** — compacts, sedans, SUVs, work trucks, vans, muscle, sports, supers, emergency, off-road, bikes, heavy rigs, and a plane. The Benefactor Panto did most of the verification mileage; it has earned its place.
+- **Speeds with intent:** Compact 120, Sedan 136, Sports 192, Super 232 m/s, Semi 108, Plane 300 — with acceleration, braking, reverse, and alley/off-road caps all tuned as one system.
+- **Phone HUD rule:** a slim coverage pull-down you can check *while driving*, small notifications, a zoomable/draggable minimap — **nothing blocks the screen and nothing pauses the drive.** Your saved position, coverage, and progress persist between sessions.
+- **Title screen:** the *Grand Theft Calgary — Stampede City YYC Edition* cover art, full-screen, tap to start.
+
+### Jobs and economy
+
+- **lumberMill job (live):** Hollow Creek, Mount 770. `/apply lumbermill`, `/duty`, earn **$145 per log** as a Logger. The first of the job systems, built to prove the loop: apply, work, get paid.
+- **Silver economy:** **1 Silver = 1 in-game dollar**, pegged at **$0.005 USDC**. Prices mean the same thing in both currencies — no exchange-rate games. A Silver-to-USDC DCA guardrail (4-hour epochs, idempotency, circuit breaker, slippage bounds, peg-anomaly escalation, fail-closed) has been test-harnessed 10/10. Nothing executed; the guardrails come before the money, always.
+
+### Weapons and armour
+
+A deliberately small, balanced arsenal where **the weapon cards are the source of truth**:
+
+| Weapon | Mag | Damage | vs Teflon | Notes |
+|---|---|---|---|---|
+| Mythical Black Draco 7.62mm | 32 | -15 HP | -10 | Full-auto, ~600 rpm |
+| .223 Carbine | 21 | -12 HP | -10 | Semi/burst; the armour-piercing pick |
+| Glizzy19 (Glock 19) | 18 | -10 HP | -8 | The reliable sidearm |
+
+- **Teflon Armour** — buyable at Calgary Arms (2,400 Silver, bank) or the Underground Arms Broker (2,200, cash). Armour reduces damage; it never deletes it.
+- Server-enforced carried and loaded rounds, spec lines in shop and inventory, and a 100 HP range dummy in Phone to Character with a Teflon toggle so you can feel the numbers before you spend.
+- Ten more weapon cards are drafted (Mini-14 Tactical, RPEEG rocket launcher, Winchesstar 300 Magnum, Mozzburg 300, Baretta 9mm) — draft-only until they are balanced and wired in properly.
+
+### On-chain direction
+
+Value settles on-chain; play stays off-chain.
+
+- **Base Sepolia testnet first.** Nothing touches mainnet until it is proven.
+- EIP-712 signed job claims (`POST /api/pay/job-claim`) — locally proven, nothing broadcast.
+- Fresh deployer and signer wallets, faucet funding, and the broadcast itself are deliberate, manual steps. No shortcuts with real funds.
+
+---
+
+## How it is built
+
+- **TypeScript core** — the GTA RP Lua codebase ported package by package: data to plain TypeScript, logic to pure core, natives to one adapter. Roads-mapper and shared-data packages pass parity tests (7/7 and 8/8); the Calgary GTA package passes 22/22.
+- **Real geography** — OpenStreetMap street networks, ArcGIS layers (403yyc portal), and a Calgary 3D Studio companion with a 418-alley layer and drive mode.
+- **Real textures** — ambientCG CC0 PBR road and facade textures, sized and approved before every download, downscaled for mobile so the game stays light.
+- **Verified, not vibes** — drive logs are generated from the game itself, filed with dates, and totals are read from the live save. A derived number once had to be corrected against the save; the rule since then is absolute: **read the live total, never derive it.**
+
+### Design rules (non-negotiable)
+
+1. **The map is the game.** Streets, alleys, bridges — named, counted, driven.
+2. **Nothing blocks the drive.** HUD stays slim; notifications stay small.
+3. **Cards win.** When design docs conflict, the weapon cards and wired stats are truth.
+4. **Guardrails before money.** Fail-closed, escalate-never-guess, testnet before mainnet.
+5. **Not done until it is absolutely fully done.** No public release, no store push, until the last 24 segments are driven and the game earns it.
+
+---
+
+## Status
+
+**In development. Playable, 96% of the map verified, not yet released.**
+
+Remaining before release:
+
+- [ ] Drive the last 24 segments (Calgary 11, Canada 7, Chicago/Mount/other 6)
+- [ ] Grade downtown facades and Hwy 1 textures against the real thing
+- [ ] Vehicle detailing pass (pickup beds, van boxes, wings, light bars)
+- [ ] Wire in or cut the 10 draft weapon cards
+- [ ] Base Sepolia deployment of the on-chain claim system
+- [ ] Gallery screenshots and store listing
+
+---
+
+## About
+
+Built by **Tanaz (Tanner Goodridge)** — Grande Prairie / Calgary, Alberta. Part of the Bushido ecosystem: *Discipline over DeFi*, applied to game development. The same builder behind the Bushido DEX and Dojo, building this one street at a time.
+
+*403. YYC. Stampede City. Drive it like you live here — because somebody does.*
