@@ -55,3 +55,6 @@ RPEEG 10,017 = $50.09. Teflon 2,400 Silver = $12 real.
 | Couch .32 | 12 | -8 | -6 | 320 | Little .32 pistol, cheapest gun in game |
 | .410 / .22 Over-Under | 2 (1+1) | .410 -10 / .22 -4 | -7 / -2 | 2,403 | Break-action combo farm gun |
 | Nickel-Plated Engraved Highfield 9mm | 8 | -9 | -7 | 1,111 | Showpiece pistol |
+| Desert Eagle .50 | 8+1 chamber | -14 | -10 | 5,555 | 6 kg, 200g rounds |
+| .22 Magnum Long Rifle | 5 | -4 | -1 | 777 | Small-game rifle |
+| AR-15 .223 | 32 side clip holder | -13 | -11 | 4,777 | 4 kg, swing-back stock |
