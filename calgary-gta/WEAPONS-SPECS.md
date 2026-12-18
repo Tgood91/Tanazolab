@@ -41,3 +41,17 @@ Known conflicts (resolved by "cards win — keep as-is", 2026-12-16):
 ## PRICING CONTEXT (Silver peg $0.005)
 Mini-14 3,333 Silver = $16.67 real. Winchesstar 5,555 = $27.78.
 RPEEG 10,017 = $50.09. Teflon 2,400 Silver = $12 real.
+
+## NEW DRAFT CARDS (added 2026-12-18, Tanaz-approved, not wired)
+| Weapon | Mag/Cap | Damage | vs Teflon | Cost (Silver) | Role |
+|---|---|---|---|---|---|
+| Stampede Lever-Action .30-30 | 6 | -14 | -11 | 4,403 | Calgary cowboy rifle, slow cycle |
+| Bow River SMG 9mm | 32 | -8 | -6 | 2,777 | Fast spray, close range |
+| Chinook Crossbow | 1 | -16 | -13 | 3,403 | Silent, slow reload |
+| Prairie Sawed-Off | 2 | -18 close / -6 far | -12 | 1,999 | Point-blank devastation |
+| Foothills Hunting Rifle .308 | 5 | -15 | -12 | 4,999 | Scoped, Winchesstar rival |
+| Glizzy Switch (auto) | 33 ext. | -9 | -7 | 3,333 | Full-auto Glizzy19 variant, wild recoil |
+| Taser / Stun Baton | — | 0 HP, stun 3s | Ignores | 777 | Non-lethal RP tool |
+| Couch .32 | 12 | -8 | -6 | 320 | Little .32 pistol, cheapest gun in game |
+| .410 / .22 Over-Under | 2 (1+1) | .410 -10 / .22 -4 | -7 / -2 | 2,403 | Break-action combo farm gun |
+| Nickel-Plated Engraved Highfield 9mm | 8 | -9 | -7 | 1,111 | Showpiece pistol |
