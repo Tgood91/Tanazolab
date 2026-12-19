@@ -43,3 +43,33 @@ end
 Golden JSON: 0->0, 1->5000, 2400->12000000 (Teflon), negative->error.
 Later on-chain Silver only if needed: ERC-20 mint/burn signer-only, pausable,
 vendor whitelist transfers, max supply, admin timelock. Gameplay stays off-chain.
+
+## Busy-market flow
+Fast stuff off-chain, money truth on-chain. Gameplay never waits on block time.
+
+```mermaid
+flowchart TD
+    subgraph OFF["OFF-CHAIN - every trade - under 50ms"]
+        A["Player taps buy"] --> B["Client sends intent only<br/>item, vendor, idempotency key<br/>no price, no balance"]
+        B --> C["Server checks<br/>stock, price, balance,<br/>rate limit, sizing gate"]
+        C --> D["Append-only ledger entry<br/>signed, nonce, HMAC"]
+        D --> E["Receipt to player"]
+        D --> F["Shard by player<br/>queue per vendor"]
+        G["Broker: same flow<br/>cash flag, tighter caps,<br/>extra anomaly scoring"] -.-> C
+    end
+    subgraph ON["ON-CHAIN - settlement only - batched"]
+        H["Cash-out request"] --> I["Server verifies<br/>balance = sum of entries,<br/>caps, freeze flags"]
+        I --> J["Server signs EIP-712 claim<br/>usdcMicro = silver x 5000"]
+        J --> K["Batch / Merkle epoch ~5 min"]
+        K --> L["Contract verifies signer,<br/>nonce, expiry, peg math"]
+        L --> M["Pays USDC, marks nonce used"]
+        N["x402 agent purchase<br/>402 challenge, USDC payment"] --> O["Ledger credit"]
+    end
+    D -.->|"net settlement only"| H
+```
+
+Why it survives load and hacks: a hacked client can only ask, the server
+decides; forged balances are ignored. Daily caps plus pause limit hot-wallet
+damage. The ledger rebuilds every balance. The chain sees net settlement,
+not every bullet and burger. 10,000 cash-outs batched per epoch do not mean
+10,000 gas bills.
