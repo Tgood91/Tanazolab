@@ -16,6 +16,6 @@ const draco = {
   damage: -45,
   damageVsTeflon: -45,
   ignoresTeflon: true,
-  fireMode: "full-auto",
+  fireMode: "full-auto", "three-round-burst", "single-shot"
   rpm: 600,
 };
