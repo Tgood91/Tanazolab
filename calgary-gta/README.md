@@ -71,6 +71,12 @@ This is a driving game at its core, tuned for a phone:
 - **lumberMill job (live):** Hollow Creek, Mount 770. `/apply lumbermill`, `/duty`, earn **$145 per log** as a Logger. The first of the job systems, built to prove the loop: apply, work, get paid.
 - **Silver economy:** **1 Silver = 1 in-game dollar**, pegged at **$0.005 USDC**. Prices mean the same thing in both currencies — no exchange-rate games. A Silver-to-USDC DCA guardrail (4-hour epochs, idempotency, circuit breaker, slippage bounds, peg-anomaly escalation, fail-closed) has been test-harnessed 10/10. Nothing executed; the guardrails come before the money, always.
 
+### Marketplace core
+
+- `marketplace/marketplace.lua` is the pure gameplay implementation; `marketplace.ts` is its TypeScript port, checked against `lua/parity-harness/golden/marketplace.json`.
+- The core pages and searches caller-supplied listings and produces whole-Silver buy/sell quotes. It does not mutate balances, inventory, or settle payments; server-side authorization and ledger updates remain authoritative.
+- Vehicles, armour, weapons, clothes, and car parts can be represented as catalog entries. Only use inventory and prices backed by existing game specs; clothes and car-part listings remain empty until their data is approved.
+
 ### Weapons and armour
 
 A deliberately small, balanced arsenal where **the weapon cards are the source of truth**:

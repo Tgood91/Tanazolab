@@ -11,9 +11,12 @@ Pipeline: Lua first -> freeze behaviour as golden JSON -> port to TS -> verify T
 ## Layout
 - `src/economy.lua` — Lua source of truth (next module: economy)
 - `src/economy.ts` — TS port, pure functions
+- `../calgary-gta/marketplace/marketplace.lua` and `marketplace.ts` — pure marketplace catalog and quote logic
 - `src/harness.ts` — generic runner: feeds golden inputs, diffs outputs
 - `golden/economy.json` — frozen input/expected pairs
+- `golden/marketplace.json` — marketplace behavior contract
 - `test/economy.parity.test.ts` — run: `node --test test/economy.parity.test.ts`
+- `test/marketplace.parity.test.ts` — run: `node --test test/marketplace.parity.test.ts`
 - `src/run-lua.lua` — Lua-side runner for when lua/FiveM is available; prints JSON to compare against golden
 
 ## Adding a module
