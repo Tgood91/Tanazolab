@@ -1,0 +1,119 @@
+[
+  {
+    "fn": "pageCatalog",
+    "input": [
+      [
+        { "model": "panto", "name": "Benefactor Panto", "class": "compacts" },
+        { "model": "sultan", "name": "Karin Sultan", "class": "sports" },
+        { "id": "teflon-calgary-arms", "name": "Teflon Armour", "category": "armor", "vendor": "Calgary Arms", "price": 2400 },
+        { "id": "teflon-underground", "name": "Teflon Armour", "category": "armor", "vendor": "Underground Arms Broker", "price": 2200 },
+        { "id": "stampede-3030", "name": "Stampede 3030", "category": "weapons", "price": 4403, "available": false, "status": "draft" }
+      ],
+      { "category": "vehicles", "page": 2, "pageSize": 1 }
+    ],
+    "expected": {
+      "ok": true,
+      "items": [
+        { "model": "sultan", "name": "Karin Sultan", "class": "sports" }
+      ],
+      "page": 2,
+      "pageSize": 1,
+      "total": 2,
+      "totalPages": 2
+    }
+  },
+  {
+    "fn": "pageCatalog",
+    "input": [
+      [
+        { "model": "panto", "name": "Benefactor Panto", "class": "compacts" },
+        { "model": "sultan", "name": "Karin Sultan", "class": "sports" },
+        { "id": "teflon-calgary-arms", "name": "Teflon Armour", "category": "armor", "vendor": "Calgary Arms", "price": 2400 },
+        { "id": "teflon-underground", "name": "Teflon Armour", "category": "armor", "vendor": "Underground Arms Broker", "price": 2200 },
+        { "id": "stampede-3030", "name": "Stampede 3030", "category": "weapons", "price": 4403, "available": false, "status": "draft" }
+      ],
+      { "search": "  UNDERGROUND arms  ", "pageSize": 5 }
+    ],
+    "expected": {
+      "ok": true,
+      "items": [
+        { "id": "teflon-underground", "name": "Teflon Armour", "category": "armor", "vendor": "Underground Arms Broker", "price": 2200 }
+      ],
+      "page": 1,
+      "pageSize": 5,
+      "total": 1,
+      "totalPages": 1
+    }
+  },
+  {
+    "fn": "pageCatalog",
+    "input": [
+      [
+        { "model": "panto", "name": "Benefactor Panto", "class": "compacts" },
+        { "id": "teflon-calgary-arms", "name": "Teflon Armour", "category": "armor", "vendor": "Calgary Arms", "price": 2400 }
+      ],
+      { "category": "clothes" }
+    ],
+    "expected": { "ok": true, "items": [], "page": 1, "pageSize": 20, "total": 0, "totalPages": 0 }
+  },
+  {
+    "fn": "quotePurchase",
+    "input": [2400, { "id": "teflon-calgary-arms", "price": 2400 }, 1],
+    "expected": { "ok": true, "reason": "purchased", "itemId": "teflon-calgary-arms", "quantity": 1, "total": 2400, "balanceAfter": 0 }
+  },
+  {
+    "fn": "quotePurchase",
+    "input": [2399, { "id": "teflon-calgary-arms", "price": 2400 }, 1],
+    "expected": { "ok": false, "reason": "insufficient_funds" }
+  },
+  {
+    "fn": "quotePurchase",
+    "input": [0, { "id": "police-cruiser", "price": 0, "jobLocked": true }, 1],
+    "expected": { "ok": false, "reason": "job_locked" }
+  },
+  {
+    "fn": "quotePurchase",
+    "input": [0, { "id": "police-cruiser", "price": 0, "jobLocked": true }, 1, true],
+    "expected": { "ok": true, "reason": "purchased", "itemId": "police-cruiser", "quantity": 1, "total": 0, "balanceAfter": 0 }
+  },
+  {
+    "fn": "quotePurchase",
+    "input": [5000, { "id": "stampede-3030", "price": 4403, "available": false, "status": "draft" }, 1],
+    "expected": { "ok": false, "reason": "not_available" }
+  },
+  {
+    "fn": "quotePurchase",
+    "input": [5000, { "id": "teflon-calgary-arms", "price": 2400 }, 2],
+    "expected": { "ok": true, "reason": "purchased", "itemId": "teflon-calgary-arms", "quantity": 2, "total": 4800, "balanceAfter": 200 }
+  },
+  {
+    "fn": "quotePurchase",
+    "input": [10000, { "id": "teflon-calgary-arms", "price": 2400 }, 1.5],
+    "expected": { "ok": false, "reason": "invalid_quantity" }
+  },
+  {
+    "fn": "quoteSale",
+    "input": [0, { "id": "teflon-calgary-arms", "price": 2400 }, 1, 1],
+    "expected": { "ok": true, "reason": "sold", "itemId": "teflon-calgary-arms", "quantity": 1, "total": 2400, "balanceAfter": 2400, "ownedAfter": 0 }
+  },
+  {
+    "fn": "quoteSale",
+    "input": [0, { "id": "teflon-underground", "price": 2200 }, 2, 1],
+    "expected": { "ok": false, "reason": "insufficient_items" }
+  },
+  {
+    "fn": "quoteSale",
+    "input": [0, { "id": "police-cruiser", "price": 0, "jobLocked": true }, 1, 1],
+    "expected": { "ok": false, "reason": "job_locked" }
+  },
+  {
+    "fn": "quotePurchase",
+    "input": [-1, { "id": "invalid-balance-item", "price": 0 }, 1],
+    "expected": { "ok": false, "reason": "invalid_balance" }
+  },
+  {
+    "fn": "quotePurchase",
+    "input": [0, { "id": "zero-quantity-item", "price": 0 }, 0],
+    "expected": { "ok": false, "reason": "invalid_quantity" }
+  }
+]
