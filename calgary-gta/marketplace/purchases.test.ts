@@ -1,0 +1,153 @@
+import assert from "node:assert/strict";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import test from "node:test";
+import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
+import { verifyMessage } from "viem";
+import { Ledger } from "./ledger.ts";
+import { PurchaseDelivery, walletPlayer, type MarketChain } from "./purchases.ts";
+import { createMarketplaceServer, mintSession, TESTNET_SILVER } from "./server.ts";
+import { MarketplaceService } from "./service.ts";
+import { CashOutService } from "./cashout.ts";
+import { WalletLogin } from "./wallet-login.ts";
+
+const secret = "test-secret-".repeat(4);
+const catalog = [{ id: "car", name: "Car", price: 100, available: true }, { id: "gun", name: "Gun", price: 50, available: true }];
+const wallet = "0x" + "ab".repeat(20);
+const player = walletPlayer(wallet);
+
+function fakeChain(totals: Record<string, number>, contract = "0xMarket") {
+  return {
+    chainId: 84532, contract, escrow: "0xEscrow", usdc: "0xUsdc", itemHash: (id: string) => `hash:${id}`,
+    bought: async (_: string, ids: string[]) => ids.map((id) => totals[id] ?? 0),
+    snapshot: async (ids: string[]) => ({
+      owner: "0x1", signer: "0x2", marketPaused: false, escrowPaused: false, reserve: "0", revenue: "0",
+      listings: ids.map(() => ({ price: 1, stock: 1, perPlayer: 0, active: true })),
+    }),
+    verifyMessage: (address: string, message: string, signature: string) =>
+      verifyMessage({ address: address as `0x${string}`, message, signature: signature as `0x${string}` }).catch(() => false),
+  } satisfies MarketChain;
+}
+
+test("a purchase is delivered once, however often delivery runs", async () => {
+  const totals: Record<string, number> = { car: 2 };
+  const ledger = new Ledger({ secret });
+  const delivery = new PurchaseDelivery({ ledger, chain: fakeChain(totals), catalog });
+  const runs = await Promise.all([delivery.deliver(player), delivery.deliver(player), delivery.deliver(player)]);
+  assert.deepEqual(runs.flat(), [{ itemId: "car", quantity: 2 }]);
+  totals.car = 3;
+  totals.gun = 1;
+  assert.deepEqual(await delivery.deliver(player), [{ itemId: "car", quantity: 1 }, { itemId: "gun", quantity: 1 }]);
+  totals.car = 2; // a lagging node must not take anything back, or cause a second delivery later
+  assert.deepEqual(await delivery.deliver(player), []);
+  totals.car = 3;
+  assert.deepEqual(await delivery.deliver(player), []);
+  assert.deepEqual(ledger.inventory(player), { car: 3, gun: 1 });
+  assert.equal(ledger.balance(player), 0);
+  assert.deepEqual(await delivery.deliver("ana"), [], "only wallet players");
+});
+
+test("delivery survives a restart, a lost ledger and a new marketplace contract", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "ledger-"));
+  try {
+    const file = join(dir, "l.jsonl");
+    const first = new Ledger({ secret, file });
+    await new PurchaseDelivery({ ledger: first, chain: fakeChain({ car: 1 }), catalog }).deliver(player);
+    first.close();
+    const again = new Ledger({ secret, file });
+    assert.deepEqual(await new PurchaseDelivery({ ledger: again, chain: fakeChain({ car: 1 }), catalog }).deliver(player), []);
+    assert.equal((await new PurchaseDelivery({ ledger: again, chain: fakeChain({ car: 1 }, "0xNew"), catalog }).deliver(player)).length, 1);
+    assert.equal(again.owned(player, "car"), 2);
+    again.close();
+    const lost = new Ledger({ secret });
+    assert.equal((await new PurchaseDelivery({ ledger: lost, chain: fakeChain({ car: 1 }), catalog }).deliver(player)).length, 1);
+  } finally {
+    rmSync(dir, { recursive: true });
+  }
+});
+
+test("copies paid for in USDC never turn into Silver", async () => {
+  const ledger = new Ledger({ secret });
+  const service = new MarketplaceService({ catalog, ledger });
+  service.credit(player, 100, "job", "credit-001");
+  assert.ok(service.buy(player, { itemId: "car", quantity: 1, idempotencyKey: "buy-00001" }).ok);
+  await new PurchaseDelivery({ ledger, chain: fakeChain({ car: 2, gun: 1 }), catalog }).deliver(player);
+  const sell = (itemId: string, quantity: number, idempotencyKey: string) => service.sell(player, { itemId, quantity, idempotencyKey });
+  assert.deepEqual(sell("gun", 1, "sell-0001"), { ok: false, reason: "bought_with_usdc" });
+  assert.deepEqual(sell("car", 2, "sell-0002"), { ok: false, reason: "bought_with_usdc" });
+  assert.deepEqual(sell("car", 4, "sell-0003"), { ok: false, reason: "insufficient_items" });
+  const sold = sell("car", 1, "sell-0004"); // the one bought with Silver, at its full price
+  assert.ok(sold.ok && sold.total === 100);
+  assert.deepEqual(sell("car", 1, "sell-0005"), { ok: false, reason: "bought_with_usdc" });
+  assert.equal(ledger.balance(player), 100);
+  assert.throws(() => ledger.append({ player, deltaSilver: 5, reason: "sale", itemId: "car", deltaItems: -1, idempotencyKey: "x" }), /USDC/);
+});
+
+test("wallet login: right signer, right site, once, in time", async () => {
+  let now = 1_800_000_000_000;
+  const login = new WalletLogin(fakeChain({}), () => now);
+  const account = privateKeyToAccount(generatePrivateKey());
+  const site = "https://game.example";
+  const start = () => login.challenge(account.address, site)!;
+  const good = start();
+  assert.match(good.message, /^game\.example wants you to sign in/);
+  const signature = await account.signMessage(good);
+  assert.equal(await login.complete(good.nonce, signature, site), account.address.toLowerCase());
+  assert.equal(await login.complete(good.nonce, signature, site), undefined, "used twice");
+  const other = start();
+  assert.equal(await login.complete(other.nonce, await privateKeyToAccount(generatePrivateKey()).signMessage(other), site), undefined);
+  const moved = start();
+  assert.equal(await login.complete(moved.nonce, await account.signMessage(moved), "https://evil.example"), undefined);
+  const late = start();
+  now += 6 * 60_000;
+  assert.equal(await login.complete(late.nonce, await account.signMessage(late), site), undefined);
+  assert.equal(login.challenge("0x123", site), undefined);
+});
+
+test("HTTP: sign in, take delivery, test Silver once, cash-out wallet linked", async (t) => {
+  const ledger = new Ledger({ secret });
+  const service = new MarketplaceService({ catalog, ledger });
+  const chain = fakeChain({ car: 1 });
+  const cashOuts = new CashOutService({ ledger, chain: {
+    chainId: 84532, contract: "0xEscrow", sign: async () => "0x00", nonceUsed: async () => false, finalizedBlock: async () => ({ number: 0n, timestamp: 0 }),
+  } });
+  const server = createMarketplaceServer(service, secret, cashOuts, { chain, login: new WalletLogin(chain), purchases: new PurchaseDelivery({ ledger, chain, catalog }) });
+  await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
+  t.after(() => server.close());
+  const base = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
+  const post = async (path: string, body: unknown, token?: string) => {
+    const res = await fetch(base + path, { method: "POST", body: JSON.stringify(body), headers: token ? { authorization: `Bearer ${token}` } : {} });
+    return { status: res.status, body: await res.json() as any };
+  };
+  assert.equal((await fetch(`${base}/testnet`)).status, 200);
+  assert.ok((await (await fetch(`${base}/api/testnet`)).json() as any).items.length > 30);
+  assert.equal((await post("/api/deliver", {})).status, 401);
+  assert.equal((await post("/api/testnet/silver", {})).status, 401);
+  assert.equal((await post("/api/testnet/silver", {}, mintSession(secret, "ana"))).status, 409);
+
+  const account = privateKeyToAccount(generatePrivateKey());
+  const { nonce, message } = (await post("/api/wallet/challenge", { wallet: account.address })).body;
+  assert.equal((await post("/api/wallet/login", { nonce, signature: "0x" + "11".repeat(65) })).status, 401);
+  const next = (await post("/api/wallet/challenge", { wallet: account.address })).body;
+  assert.notEqual(next.message, message);
+  const signedIn = (await post("/api/wallet/login", { nonce: next.nonce, signature: await account.signMessage(next) })).body;
+  assert.equal(signedIn.player, walletPlayer(account.address));
+  assert.equal(ledger.wallet(signedIn.player), account.address.toLowerCase());
+  const token = signedIn.session;
+  assert.deepEqual((await post("/api/deliver", {}, token)).body.delivered, [{ itemId: "car", quantity: 1 }]);
+  await post("/api/testnet/silver", {}, token);
+  await post("/api/testnet/silver", {}, token);
+  assert.equal(ledger.balance(signedIn.player), TESTNET_SILVER);
+});
+
+test("HTTP: without the testnet market none of its routes exist", async (t) => {
+  const ledger = new Ledger({ secret });
+  const server = createMarketplaceServer(new MarketplaceService({ catalog, ledger }), secret);
+  await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
+  t.after(() => server.close());
+  const base = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
+  for (const [method, path] of [["GET", "/testnet"], ["GET", "/api/testnet"], ["POST", "/api/wallet/login"], ["POST", "/api/deliver"], ["POST", "/api/testnet/silver"]]) {
+    assert.equal((await fetch(base + path, { method })).status, 404, path);
+  }
+});

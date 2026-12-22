@@ -10,8 +10,9 @@ import { createPublicClient, createTestClient, createWalletClient, http, type Ad
 import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
 import { baseSepolia } from "viem/chains";
 import { CashOutService, type SilverClaim } from "./cashout.ts";
-import { connectCashOutChain } from "./chain.ts";
+import { connectCashOutChain, connectMarketChain } from "./chain.ts";
 import { Ledger } from "./ledger.ts";
+import { PurchaseDelivery, walletPlayer } from "./purchases.ts";
 import { MarketplaceService } from "./service.ts";
 
 const rpcUrl = process.env.ANVIL_RPC_URL;
@@ -76,4 +77,46 @@ for (const kind of ["SilverCashOut", "SilverEscrow"]) test(`${kind}: one claim p
   assert.deepEqual(await cash.settle(), { paid: 0, refunded: 1, failed: 0 });
   assert.equal(ledger.balance("ana"), 10_000 - 2400);
   await assert.rejects(redeem(unpaid.claim, unpaid.signature), /ClaimExpired/);
+});
+
+test("CalgaryMarketplace: a real purchase is delivered once, after its confirmations", { skip: !rpcUrl }, async () => {
+  const shared = { chain: baseSepolia, transport: http(rpcUrl) };
+  const reader = createPublicClient({ ...shared, pollingInterval: 50 });
+  const anvil = createTestClient({ ...shared, mode: "anvil" });
+  const wallet = createWalletClient(shared);
+  const [owner, buyer] = await wallet.getAddresses();
+  const load = (name: string, file = name) =>
+    JSON.parse(readFileSync(new URL(`../../contracts/out/${file}.sol/${name}.json`, import.meta.url), "utf8"));
+  const deploy = async (json: any, args: unknown[] = []): Promise<Address> => {
+    const hash = await wallet.deployContract({ account: owner, abi: json.abi, bytecode: json.bytecode.object, args });
+    return (await reader.waitForTransactionReceipt({ hash })).contractAddress!;
+  };
+  const write = async (account: Address, address: Address, abi: any, functionName: string, args: unknown[]) =>
+    reader.waitForTransactionReceipt({ hash: await wallet.writeContract({ account, address, abi, functionName, args }) });
+  const [Usdc, Escrow, Market] = [load("MockUSDC"), load("SilverEscrow"), load("CalgaryMarketplace")];
+  const usdc = await deploy(Usdc);
+  const escrow = await deploy(Escrow, [usdc, buyer, await deploy(load("SilverPricer"))]);
+  const market = await deploy(Market, [usdc, escrow]);
+  await assert.rejects(connectMarketChain({ contract: market, rpcUrl: rpcUrl! }), /does not accept sales/);
+  await write(owner, escrow, Escrow.abi, "setRevenueDepositor", [market]);
+  const chain = await connectMarketChain({ contract: market, rpcUrl: rpcUrl! });
+
+  const catalog = [{ id: "skyline-bnr34", price: 1000 }, { id: "black-draco", price: 10_017 }];
+  await write(owner, market, Market.abi, "setListings", [[chain.itemHash("skyline-bnr34")], [{ priceSilver: 1000n, stock: 5, perPlayer: 2, active: true }]]);
+  await write(owner, usdc, Usdc.abi, "mint", [buyer, 10_000_000n]);
+  await write(buyer, usdc, Usdc.abi, "approve", [market, 10_000_000n]);
+  await write(buyer, market, Market.abi, "buy", [chain.itemHash("skyline-bnr34"), 2n, 10_000_000n]);
+
+  const ledger = new Ledger({ secret: "test-secret-".repeat(4) });
+  const delivery = new PurchaseDelivery({ ledger, chain, catalog });
+  const player = walletPlayer(buyer);
+  assert.deepEqual(await delivery.deliver(player), [], "too new");
+  await anvil.mine({ blocks: 5 });
+  assert.deepEqual(await delivery.deliver(player), [{ itemId: "skyline-bnr34", quantity: 2 }]);
+  assert.deepEqual(await delivery.deliver(player), []);
+  assert.equal(await chain.verifyMessage(buyer, "hello", "0x" + "11".repeat(65)), false);
+  assert.equal(await chain.verifyMessage(buyer, "hello", await wallet.signMessage({ account: buyer, message: "hello" })), true);
+  const seen = await chain.snapshot(catalog.map((item) => item.id));
+  assert.deepEqual([seen.revenue, seen.reserve, seen.owner], ["10000000", "0", owner]);
+  assert.deepEqual(seen.listings, [{ price: 1000, stock: 3, perPlayer: 2, active: true }, { price: 0, stock: 0, perPlayer: 0, active: false }]);
 });
