@@ -134,6 +134,9 @@ export class MarketplaceService {
     if (!this.#withinRate(player, item.vendor ?? "")) return fail("rate_limited");
     if (typeof quantity === "number" && quantity > this.#limits.maxOrderQuantity) return fail("order_too_large");
 
+    if (reason === "sale" && quantity <= this.#ledger.owned(player, itemId) && quantity > this.#ledger.sellable(player, itemId)) {
+      return fail("bought_with_usdc");
+    }
     const balance = this.#ledger.balance(player);
     const quote = reason === "purchase"
       ? quotePurchase(balance, item, quantity, authorized)

@@ -55,6 +55,29 @@ Or deploy from a wallet: open `deploy-page/index.html` in the wallet app's brows
 loads no outside scripts. After changing a contract, run `forge build && node deploy-page/build.mjs` to update it.
 
 Afterwards send testnet USDC to the escrow for the reserve, and add items with `setListings`. Nothing is for sale until then.
+The game server's testnet page does both from the owner's wallet.
+
+### Try it: buy and cash out on Base Sepolia
+
+In `calgary-gta/marketplace`, after `npm ci`:
+
+1. Make a signer key outside the repo: `node new-signer.ts /safe/place/signer.key`. It prints the address. Never share or commit the file.
+2. Start the server without cash-outs:
+   ```bash
+   export MARKETPLACE_SECRET=<32+ random characters, keep the same one> MARKETPLACE_LEDGER=/safe/place/ledger.jsonl
+   export MARKET_CONTRACT=0x878F4561D3a49544E42e5216Dc6376d3c19D9398 MARKET_RPC_URL=https://sepolia.base.org
+   node server.ts
+   ```
+3. Open `http://localhost:4030/testnet` with the owner's wallet. List an item, add test USDC to the reserve, and set the signer.
+4. Stop the server, add the lines below and start it again. It refuses to start if the escrow does not trust the key.
+   ```bash
+   export CASHOUT_CONTRACT=0x77Ddf76EBC946Ac570701FcE04d73caD463afa3c CASHOUT_RPC_URL=https://sepolia.base.org
+   export CASHOUT_SIGNER_KEY_FILE=/safe/place/signer.key
+   node server.ts
+   ```
+5. Buy the item, press "Get test Silver" (400, once per wallet), and cash out.
+
+Keep the ledger file. Do not turn on cash-outs on a host that loses it, because every wallet could then take test Silver again.
 
 ### Deploy to Base mainnet
 

@@ -1,6 +1,8 @@
 // server.ts — HTTP API and shop page for the marketplace. Node 22.18+.
 //   Demo:  node calgary-gta/marketplace/server.ts --demo
 //   Real:  MARKETPLACE_SECRET=... MARKETPLACE_LEDGER=/path/ledger.jsonl node calgary-gta/marketplace/server.ts
+//   Testnet market page at /testnet (Base Sepolia; run `npm ci` here first): also set MARKET_CONTRACT and
+//   MARKET_RPC_URL.
 //   Cash-outs (Base Sepolia; run `npm ci` here first): also set CASHOUT_CONTRACT, CASHOUT_RPC_URL and
 //   CASHOUT_SIGNER_KEY_FILE.
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
@@ -9,14 +11,21 @@ import { readFile } from "node:fs/promises";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { CashOutService, type CashOutIntent } from "./cashout.ts";
 import { Ledger } from "./ledger.ts";
+import { walletPlayer, type MarketChain, type MarketSnapshot, type PurchaseDelivery } from "./purchases.ts";
 import { MarketplaceService, type TradeIntent } from "./service.ts";
 import { behemothRalliart } from "../vehicles/behemoth-ralliart.ts";
 import { stiNismoBuilds } from "../vehicles/sti-nismo.ts";
 import { weaponListings } from "./weapons.ts";
+import type { WalletLogin } from "./wallet-login.ts";
 
 const listings = [...weaponListings, ...behemothRalliart, ...stiNismoBuilds];
 const PLAYER = /^[A-Za-z0-9_-]{1,64}$/;
 const MAX_BODY = 4096;
+const MAX_LOGIN_BODY = 32_768; // smart-contract wallets send long signatures
+/** Test Silver a wallet can take once, so there is something to cash out. 400 Silver = $2 of testnet USDC. */
+export const TESTNET_SILVER = 400;
+
+export type TestnetMarket = { chain: MarketChain; login: WalletLogin; purchases: PurchaseDelivery };
 
 function sessionMac(secret: string, body: string): Buffer {
   return createHmac("sha256", secret).update(`session:${body}`).digest();
@@ -43,12 +52,12 @@ function send(res: ServerResponse, status: number, body: unknown): void {
   res.end(JSON.stringify(body));
 }
 
-async function readIntent(req: IncomingMessage): Promise<Record<string, unknown> | undefined> {
+async function readIntent(req: IncomingMessage, limit = MAX_BODY): Promise<Record<string, unknown> | undefined> {
   const chunks: Buffer[] = [];
   let size = 0;
   for await (const chunk of req) {
     size += chunk.length;
-    if (size > MAX_BODY) return undefined;
+    if (size > limit) return undefined;
     chunks.push(chunk);
   }
   try {
@@ -59,7 +68,81 @@ async function readIntent(req: IncomingMessage): Promise<Record<string, unknown>
   }
 }
 
-export function createMarketplaceServer(service: MarketplaceService, secret: string, cashOuts?: CashOutService) {
+export function createMarketplaceServer(service: MarketplaceService, secret: string, cashOuts?: CashOutService, testnet?: TestnetMarket) {
+  let cached: { at: number; snapshot: Promise<MarketSnapshot> } | undefined;
+  /** Everyone looking at the page shares one chain read every few seconds. */
+  function snapshot(chain: MarketChain): Promise<MarketSnapshot> {
+    if (!cached || Date.now() - cached.at > 4000) {
+      const fresh = { at: Date.now(), snapshot: chain.snapshot(listings.map((item) => (item.id || item.model)!)) };
+      fresh.snapshot.catch(() => { if (cached === fresh) cached = undefined; });
+      cached = fresh;
+    }
+    return cached.snapshot;
+  }
+
+  /** The testnet page and its API. Returns false if the route is not one of them. */
+  async function handleTestnet(market: TestnetMarket, route: string, req: IncomingMessage, res: ServerResponse): Promise<boolean> {
+    const { chain, login, purchases } = market;
+    if (route === "GET /testnet") {
+      const page = await readFile(new URL("./testnet.html", import.meta.url));
+      res.writeHead(200, {
+        "content-type": "text/html; charset=utf-8",
+        "content-security-policy": "default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; frame-ancestors 'none'",
+        "referrer-policy": "no-referrer",
+      });
+      res.end(page);
+      return true;
+    }
+    if (route === "GET /api/testnet") {
+      const { listings: onChain, ...state } = await snapshot(chain);
+      send(res, 200, {
+        ok: true, chainId: chain.chainId, market: chain.contract, escrow: chain.escrow, usdc: chain.usdc, ...state,
+        cashOuts: cashOuts !== undefined, testSilver: TESTNET_SILVER,
+        items: listings.map((item, i) => {
+          const id = (item.id || item.model)!;
+          return { id, name: item.name, image: item.image, price: item.price, stock: item.stock, perPlayer: item.perPlayer, hash: chain.itemHash(id), listing: onChain[i] };
+        }),
+      });
+      return true;
+    }
+    if (route === "POST /api/wallet/challenge" || route === "POST /api/wallet/login") {
+      const origin = `${req.headers["x-forwarded-proto"] === "https" ? "https" : "http"}://${req.headers.host}`;
+      const body = await readIntent(req, MAX_LOGIN_BODY);
+      if (route === "POST /api/wallet/challenge") {
+        const challenge = login.challenge(body?.wallet, origin);
+        send(res, challenge ? 200 : 400, challenge ? { ok: true, ...challenge } : { ok: false, reason: "invalid_wallet" });
+        return true;
+      }
+      const wallet = await login.complete(body?.nonce, body?.signature, origin);
+      if (!wallet) {
+        send(res, 401, { ok: false, reason: "bad_signature" });
+        return true;
+      }
+      const player = walletPlayer(wallet);
+      cashOuts?.linkWallet(player, wallet, "wallet:login"); // the colon keeps it out of reach of player-chosen keys
+      send(res, 200, { ok: true, player, session: mintSession(secret, player) });
+      return true;
+    }
+    if (route !== "POST /api/deliver" && !(cashOuts && route === "POST /api/testnet/silver")) return false;
+    const player = sessionPlayer(req);
+    if (!player) send(res, 401, { ok: false, reason: "unauthorized" });
+    else if (route === "POST /api/deliver") {
+      const delivered = await purchases.deliver(player);
+      send(res, 200, { ok: true, delivered, ...service.account(player) });
+    } else {
+      // The fixed key makes it once per wallet: asking again returns the first receipt.
+      const result = player.startsWith("w_")
+        ? service.credit(player, TESTNET_SILVER, "testnet silver", "testnet-silver") : { ok: false as const, reason: "wallet_only" };
+      send(res, result.ok ? 200 : 409, result);
+    }
+    return true;
+  }
+
+  function sessionPlayer(req: IncomingMessage): string | undefined {
+    const token = /^Bearer (\S+)$/.exec(req.headers.authorization ?? "")?.[1];
+    return token && readSession(secret, token);
+  }
+
   const images = new Set(listings.flatMap((item) => (item.image ? [item.image] : [])));
 
   async function handle(req: IncomingMessage, res: ServerResponse): Promise<void> {
@@ -96,11 +179,12 @@ export function createMarketplaceServer(service: MarketplaceService, secret: str
       return send(res, page.ok ? 200 : 400, page);
     }
 
+    if (testnet && await handleTestnet(testnet, route, req, res)) return;
+
     const isTrade = route === "POST /api/buy" || route === "POST /api/sell";
     const isCashOut = cashOuts !== undefined && url.pathname === "/api/cashout" && /^(GET|POST) /.test(route);
     if (!isTrade && !isCashOut && route !== "GET /api/account") return send(res, 404, { ok: false, reason: "not_found" });
-    const token = /^Bearer (\S+)$/.exec(req.headers.authorization ?? "")?.[1];
-    const player = token && readSession(secret, token);
+    const player = sessionPlayer(req);
     if (!player) return send(res, 401, { ok: false, reason: "unauthorized" });
     if (isCashOut && req.method === "GET") {
       return send(res, 200, { ok: true, cashOuts: await cashOuts.open(player) });
@@ -154,8 +238,25 @@ if (import.meta.main) {
     void settle();
     setInterval(settle, 60_000);
   }
+
+  const { MARKET_CONTRACT: market, MARKET_RPC_URL: marketRpc } = process.env;
+  let testnet: TestnetMarket | undefined;
+  if (!demo && (market || marketRpc)) {
+    if (!market || !marketRpc) {
+      console.error("The testnet market needs MARKET_CONTRACT and MARKET_RPC_URL together.");
+      process.exit(1);
+    }
+    const [{ connectMarketChain }, { PurchaseDelivery }, { WalletLogin }] =
+      await Promise.all([import("./chain.ts"), import("./purchases.ts"), import("./wallet-login.ts")]);
+    const chain = await connectMarketChain({ contract: market, rpcUrl: marketRpc });
+    if (contract && contract.toLowerCase() !== chain.escrow.toLowerCase()) {
+      console.error("CASHOUT_CONTRACT must be the escrow that MARKET_CONTRACT pays into.");
+      process.exit(1);
+    }
+    testnet = { chain, login: new WalletLogin(chain), purchases: new PurchaseDelivery({ ledger, chain, catalog: listings }) };
+  }
   const port = Number(process.env.PORT ?? 4030);
-  createMarketplaceServer(service, secret, cashOuts).listen(port, process.env.HOST ?? "127.0.0.1", () => {
+  createMarketplaceServer(service, secret, cashOuts, testnet).listen(port, process.env.HOST ?? "127.0.0.1", () => {
     console.log(`marketplace on http://localhost:${port}`);
     if (demo) {
       service.credit("demo", 20000, "demo wallet", "demo-wallet");

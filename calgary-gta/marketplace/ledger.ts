@@ -10,6 +10,7 @@ import {
 export type LedgerReason =
   | "credit" | "purchase" | "sale" | "freeze" | "unfreeze"
   | "wallet" // memo holds the linked address
+  | "chain_purchase" // paid for in USDC; memo holds "chainId:marketplace"
   | "cashout" | "cashout_paid" | "cashout_refund";
 
 /** Everything needed to rebuild a signed SilverClaim. The amount is the entry's deltaSilver. */
@@ -41,6 +42,8 @@ type Account = {
   balance: number;
   items: Map<string, number>;
   paid: Map<string, number>; // Silver spent on the copies still owned
+  onChain: Map<string, number>; // copies paid for in USDC, per item
+  delivered: Map<string, number>; // the same, per marketplace contract and item
   frozen: boolean;
   wallet: string | undefined;
   records: Map<string, Recorded>;
@@ -76,10 +79,18 @@ export class Ledger {
 
   balance(player: string): number { return this.#accounts.get(player)?.balance ?? 0; }
   owned(player: string, itemId: string): number { return this.#accounts.get(player)?.items.get(itemId) ?? 0; }
-  /** What the player paid, on average, for this many of the copies they own. */
+  /** Copies that may be sold for Silver. Copies paid for in USDC may not, or buying one would be a way to buy Silver. */
+  sellable(player: string, itemId: string): number {
+    return this.owned(player, itemId) - (this.#accounts.get(player)?.onChain.get(itemId) ?? 0);
+  }
+  /** Copies already handed over for purchases on one marketplace contract. */
+  delivered(player: string, itemId: string, market: string): number {
+    return this.#accounts.get(player)?.delivered.get(`${market}:${itemId}`) ?? 0;
+  }
+  /** What the player paid, on average, for this many of the copies they bought with Silver. */
   paidFor(player: string, itemId: string, quantity: number): number {
     const account = this.#accounts.get(player);
-    const owned = account?.items.get(itemId) ?? 0;
+    const owned = this.sellable(player, itemId);
     if (!account || quantity < 1 || quantity > owned) return 0;
     return Number(BigInt(account.paid.get(itemId) ?? 0) * BigInt(quantity) / BigInt(owned));
   }
@@ -154,6 +165,12 @@ export class Ledger {
       }
     }
     const deltaItems = input.deltaItems ?? 0;
+    if (input.reason === "chain_purchase" && (input.deltaSilver !== 0 || deltaItems < 1 || !input.itemId || !input.memo)) {
+      throw new Error("bad on-chain purchase entry");
+    }
+    if (deltaItems < 0 && this.sellable(input.player, input.itemId ?? "") + deltaItems < 0) {
+      throw new Error("items paid for in USDC cannot be sold");
+    }
     const owned = this.owned(input.player, input.itemId ?? "") + deltaItems;
     if (!Number.isSafeInteger(deltaItems) || !Number.isSafeInteger(owned) || owned < 0) {
       throw new Error("ledger entry would leave an invalid inventory");
@@ -163,7 +180,7 @@ export class Ledger {
   #apply(entry: LedgerEntry): Recorded {
     let account = this.#accounts.get(entry.player);
     if (!account) {
-      account = { balance: 0, items: new Map(), paid: new Map(), frozen: false, wallet: undefined, records: new Map(), earned: new Map(), cashedOut: new Map() };
+      account = { balance: 0, items: new Map(), paid: new Map(), onChain: new Map(), delivered: new Map(), frozen: false, wallet: undefined, records: new Map(), earned: new Map(), cashedOut: new Map() };
       this.#accounts.set(entry.player, account);
     }
     account.balance += entry.deltaSilver;
@@ -175,6 +192,11 @@ export class Ledger {
       ownedAfter = (account.items.get(entry.itemId) ?? 0) + delta;
       account.items.set(entry.itemId, ownedAfter);
       this.#netSold.set(entry.itemId, this.netSold(entry.itemId) + delta);
+    }
+    if (entry.reason === "chain_purchase") {
+      const key = `${entry.memo}:${entry.itemId}`;
+      account.onChain.set(entry.itemId!, (account.onChain.get(entry.itemId!) ?? 0) + entry.deltaItems!);
+      account.delivered.set(key, (account.delivered.get(key) ?? 0) + entry.deltaItems!);
     }
     if (entry.reason === "credit") {
       const day = utcDay(entry.timestamp);
