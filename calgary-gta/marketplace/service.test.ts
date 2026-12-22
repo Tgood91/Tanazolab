@@ -42,10 +42,11 @@ test("a repeated key returns the first receipt and charges once", () => {
 });
 
 test("bad trades are refused and leave the account alone", () => {
-  const service = setup({ limits: { tradesPerWindow: 100 } }, 4000);
+  const draft = { id: "draft-gun", available: false, status: "draft" };
+  const service = setup({ catalog: [...weaponListings, draft], limits: { tradesPerWindow: 100 } }, 4000);
   const cases: [string, number, string][] = [
     ["rpeeg-rocket-launcher", 1, "insufficient_funds"],
-    ["black-draco", 1, "not_available"],
+    ["draft-gun", 1, "not_available"],
     ["nope", 1, "unknown_item"],
     ["carbine-223", 11, "order_too_large"],
     ["carbine-223", 0, "invalid_quantity"],

@@ -87,7 +87,7 @@ A deliberately small, balanced arsenal where **the weapon cards are the source o
 
 | Weapon | Mag | Damage | vs Teflon | Notes |
 |---|---|---|---|---|
-| Mythical Black Draco 7.62mm | 32 | -15 HP | -10 | Full-auto, ~600 rpm |
+| Mythical Black Draco 7.62mm | 32 | -39 HP | -35 | Full-auto, ~600 rpm |
 | .223 Carbine | 21 | -12 HP | -10 | Semi/burst; the armour-piercing pick |
 | Glizzy19 (Glock 19) | 18 | -10 HP | -8 | The reliable sidearm |
 
