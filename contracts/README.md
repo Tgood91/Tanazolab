@@ -29,6 +29,9 @@ DEPLOYER=<addr> SIGNER=<addr> \
   forge script script/DeploySilver.s.sol:DeploySilver --rpc-url https://sepolia.base.org
 ```
 
+Or deploy from a wallet: open `deploy-page/index.html` in the wallet app's browser and confirm four transactions. The page
+loads no outside scripts. After changing a contract, run `forge build && node deploy-page/build.mjs` to update it.
+
 Afterwards send testnet USDC to the escrow for the reserve, and add items with `setListings`. Nothing is for sale until then.
 
 ### Test
