@@ -26,7 +26,7 @@ export type Result = Receipt | { ok: false; reason: string };
 type Options = {
   catalog: readonly MarketItem[];
   ledger: Ledger;
-  /** Total units ever put on sale per item id. Items not named here are unlimited. */
+  /** Total units ever put on sale per item id. Overrides a listing's own `stock`; with neither, unlimited. */
   stock?: Record<string, number>;
   limits?: Partial<Record<keyof typeof SERVICE_DEFAULTS, number>>;
   now?: () => number;
@@ -53,7 +53,9 @@ export class MarketplaceService {
       this.#items.set(id, item);
     }
     this.#ledger = options.ledger;
-    this.#stock = new Map(Object.entries(options.stock ?? {}));
+    this.#stock = new Map(options.catalog.flatMap((item) =>
+      typeof item.stock === "number" ? [[(item.id || item.model)!, item.stock] as const] : []));
+    for (const [id, units] of Object.entries(options.stock ?? {})) this.#stock.set(id, units);
     this.#limits = { ...SERVICE_DEFAULTS, ...options.limits };
     this.#now = options.now ?? Date.now;
   }
@@ -140,9 +142,13 @@ export class MarketplaceService {
     const left = this.stockLeft(itemId);
     if (reason === "purchase" && left !== undefined && left < quantity) return fail("out_of_stock");
 
+    // A resale pays today's price or what the player paid, whichever is lower. Otherwise raising a
+    // price would let earlier buyers sell back at a profit and cash it out.
+    const deltaSilver = reason === "purchase"
+      ? -quote.total : Math.min(quote.total, this.#ledger.paidFor(player, itemId, quantity));
     return receipt(this.#ledger.append({
       player,
-      deltaSilver: quote.balanceAfter - balance,
+      deltaSilver,
       reason,
       idempotencyKey,
       itemId,

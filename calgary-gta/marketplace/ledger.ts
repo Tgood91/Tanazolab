@@ -40,6 +40,7 @@ export type Recorded = { entry: LedgerEntry; balanceAfter: number; ownedAfter: n
 type Account = {
   balance: number;
   items: Map<string, number>;
+  paid: Map<string, number>; // Silver spent on the copies still owned
   frozen: boolean;
   wallet: string | undefined;
   records: Map<string, Recorded>;
@@ -75,6 +76,13 @@ export class Ledger {
 
   balance(player: string): number { return this.#accounts.get(player)?.balance ?? 0; }
   owned(player: string, itemId: string): number { return this.#accounts.get(player)?.items.get(itemId) ?? 0; }
+  /** What the player paid, on average, for this many of the copies they own. */
+  paidFor(player: string, itemId: string, quantity: number): number {
+    const account = this.#accounts.get(player);
+    const owned = account?.items.get(itemId) ?? 0;
+    if (!account || quantity < 1 || quantity > owned) return 0;
+    return Number(BigInt(account.paid.get(itemId) ?? 0) * BigInt(quantity) / BigInt(owned));
+  }
   isFrozen(player: string): boolean { return this.#accounts.get(player)?.frozen ?? false; }
   netSold(itemId: string): number { return this.#netSold.get(itemId) ?? 0; }
   find(player: string, key: string): Recorded | undefined { return this.#accounts.get(player)?.records.get(key); }
@@ -155,13 +163,15 @@ export class Ledger {
   #apply(entry: LedgerEntry): Recorded {
     let account = this.#accounts.get(entry.player);
     if (!account) {
-      account = { balance: 0, items: new Map(), frozen: false, wallet: undefined, records: new Map(), earned: new Map(), cashedOut: new Map() };
+      account = { balance: 0, items: new Map(), paid: new Map(), frozen: false, wallet: undefined, records: new Map(), earned: new Map(), cashedOut: new Map() };
       this.#accounts.set(entry.player, account);
     }
     account.balance += entry.deltaSilver;
     let ownedAfter = 0;
     if (entry.itemId !== undefined) {
       const delta = entry.deltaItems ?? 0;
+      const paidChange = delta < 0 ? -this.paidFor(entry.player, entry.itemId, -delta) : -entry.deltaSilver;
+      account.paid.set(entry.itemId, (account.paid.get(entry.itemId) ?? 0) + paidChange);
       ownedAfter = (account.items.get(entry.itemId) ?? 0) + delta;
       account.items.set(entry.itemId, ownedAfter);
       this.#netSold.set(entry.itemId, this.netSold(entry.itemId) + delta);

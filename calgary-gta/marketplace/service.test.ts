@@ -7,6 +7,7 @@ import test from "node:test";
 import { Ledger } from "./ledger.ts";
 import { createMarketplaceServer, mintSession, readSession } from "./server.ts";
 import { MarketplaceService } from "./service.ts";
+import { stiNismoBuilds } from "../vehicles/sti-nismo.ts";
 import { weaponListings } from "./weapons.ts";
 
 const secret = "test-secret-".repeat(4);
@@ -68,6 +69,55 @@ test("stock runs out and a sale puts it back", () => {
   assert.equal(reasonOf(service.buy("ana", intent("carbine-223", "stock-002"))), "out_of_stock");
   service.sell("ana", intent("carbine-223", "stock-003"));
   assert.equal(service.stockLeft("carbine-223"), 1);
+});
+
+test("raising a price does not let earlier buyers sell back at a profit", () => {
+  const dir = mkdtempSync(join(tmpdir(), "reprice-"));
+  const file = join(dir, "ledger.jsonl");
+  const at = (price: number) => {
+    const ledger = new Ledger({ secret, file });
+    return { ledger, service: new MarketplaceService({ ledger, catalog: [{ id: "car", price, available: true, stock: 15 }] }) };
+  };
+  try {
+    let { ledger, service } = at(1000);
+    service.credit("ana", 20000, "test", "credit-0001");
+    service.buy("ana", intent("car", "launch-001", 2));
+    ledger.close();
+
+    ({ ledger, service } = at(5000)); // repriced and restarted
+    service.buy("ana", intent("car", "later-0001"));
+    const totals = ["resell-01", "resell-02", "resell-03"].map((key) => {
+      const sold = service.sell("ana", intent("car", key));
+      return sold.ok && sold.total;
+    });
+    assert.deepEqual(totals, [2333, 2333, 2334]); // 7000 paid, 7000 back
+    assert.equal(service.account("ana").balance, 20000);
+    service.buy("ana", intent("car", "later-0002"));
+    ledger.close();
+
+    ({ ledger, service } = at(1000)); // a price cut pays the lower price
+    const cut = service.sell("ana", intent("car", "resell-04"));
+    assert.equal(cut.ok && cut.total, 1000);
+    ledger.close();
+  } finally {
+    rmSync(dir, { recursive: true });
+  }
+});
+
+test("each STI and NISMO build goes on sale once, with 15 copies at $5 or $10", () => {
+  const service = setup({ catalog: stiNismoBuilds }, 40000);
+  const page = service.catalog({ pageSize: 100 });
+  assert.ok(page.ok);
+  assert.equal(page.total, 20);
+  for (const item of page.items) {
+    assert.equal(item.stock, 15);
+    assert.ok(item.price === 1000 || item.price === 2000, item.model);
+  }
+  const car = "impreza-sti-gc8";
+  assert.equal(reasonOf(service.buy("ana", intent(car, "copies-01", 10))), "purchased");
+  assert.equal(reasonOf(service.buy("ana", intent(car, "copies-02", 6))), "out_of_stock");
+  assert.equal(reasonOf(service.buy("ana", intent(car, "copies-03", 5))), "purchased");
+  assert.equal(service.stockLeft(car), 0);
 });
 
 test("rate limit applies per player and clears after the window", () => {

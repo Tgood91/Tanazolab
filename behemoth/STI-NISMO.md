@@ -3,33 +3,36 @@
 Twelve STI, eight NISMO. Listings: `calgary-gta/vehicles/sti-nismo.lua` / `.ts`.
 
 - **Factory figures** come from the sources at the bottom.
-- **Build targets, parts choices and suggested prices are proposals.** Nothing here is graded or equipped, and part
+- **Build targets, parts choices and later prices are proposals.** Nothing here is graded or equipped, and part
   numbers still have to be looked up and graded.
-- Every build is a draft: the shop shows it, nobody can buy it until Tanaz sets a price.
+- **Launch:** one listing per car, 15 copies each, at 1,000 Silver ($5) or 2,000 Silver ($10). Tanaz asked for $5 or $10; which
+  car gets which is a proposal.
+- **Repricing:** change `price` in both listing files and restart the server. Owners who sell back get today's price or what
+  they paid, whichever is lower.
 - The NISMO BNR32 and Z-tune are separate cars from the BNR32 and BNR34 in the Behemoth eight.
 
-| Year | Car | Model | Factory | Build target | Made | Suggested Silver |
-|---|---|---|---|---|---|---|
-| 1989 | Subaru Legacy RS Type RA | `legacy-rs-ra-bc5` | 220 PS / 270 Nm | 300 PS | 100 | 90,000 |
-| 1990 | Nissan Skyline GT-R NISMO | `skyline-nismo-bnr32` | 280 PS / 353 Nm | 500 PS | 560 | 275,000 |
-| 1994 | Subaru Impreza WRX STi | `impreza-sti-gc8` | 250 PS / 309 Nm | 340 PS | — | 95,000 |
-| 1994 | NISMO 270R | `silvia-270r-s14` | 270 PS / 343 Nm | 400 PS | 50 | 160,000 |
-| 1996 | NISMO 400R | `skyline-400r-bcnr33` | 400 PS / 469 Nm | 600 PS | 44 | 400,000 |
-| 1998 | Subaru Impreza 22B STi | `impreza-22b-gc8` | 280 PS / 363 Nm | 400 PS | 400 | 350,000 |
-| 2000 | Subaru Impreza S201 | `impreza-s201-gc8` | 300 PS / 353 Nm | 380 PS | 300 | 130,000 |
-| 2002 | Subaru Impreza S202 | `impreza-s202-gdb` | 320 PS / 384 Nm | 400 PS | 400 | 140,000 |
-| 2004 | Subaru Impreza S203 | `impreza-s203-gdb` | 320 PS / 422 Nm | 420 PS | 555 | 150,000 |
-| 2005 | Subaru Impreza S204 | `impreza-s204-gdb` | 320 PS / 432 Nm | 430 PS | 600 | 160,000 |
-| 2005 | NISMO R34 GT-R Z-tune | `skyline-ztune-bnr34` | 500 PS / 540 Nm | 600 PS | 19 | 450,000 |
-| 2007 | Fairlady Z NISMO Type 380RS | `fairlady-380rs-z33` | 350 PS / 397 Nm | 390 PS | 300 | 170,000 |
-| 2010 | Subaru Impreza R205 | `impreza-r205-grb` | 320 PS / 432 Nm | 420 PS | 400 | 150,000 |
-| 2011 | Subaru Impreza S206 | `impreza-s206-gvb` | 320 PS / 431 Nm | 430 PS | 300 | 165,000 |
-| 2013 | Fairlady Z NISMO | `fairlady-nismo-z34` | 355 PS / 374 Nm | 500 PS | — | 110,000 |
-| 2014 | Nissan GT-R NISMO | `gtr-nismo-r35` | 600 PS / 652 Nm | 800 PS | — | 260,000 |
-| 2015 | Subaru WRX STI S207 | `wrx-s207-vab` | 328 PS / 431 Nm | 420 PS | 400 | 175,000 |
-| 2017 | Subaru WRX STI S208 | `wrx-s208-vab` | 329 PS / 432 Nm | 430 PS | 450 | 185,000 |
-| 2020 | WRX STI EJ20 Final Edition | `wrx-ej20-final-vab` | 308 PS / 422 Nm | 400 PS | 555 | 155,000 |
-| 2021 | Nissan GT-R NISMO Special Edition | `gtr-nismo-se-r35` | 600 PS / 652 Nm | 700 PS | 300 | 380,000 |
+| Year | Car | Model | Factory | Build target | Made | Launch Silver | Later (suggested) |
+|---|---|---|---|---|---|---|---|
+| 1989 | Subaru Legacy RS Type RA | `legacy-rs-ra-bc5` | 220 PS / 270 Nm | 300 PS | 100 | 1,000 | 90,000 |
+| 1990 | Nissan Skyline GT-R NISMO | `skyline-nismo-bnr32` | 280 PS / 353 Nm | 500 PS | 560 | 2,000 | 275,000 |
+| 1994 | Subaru Impreza WRX STi | `impreza-sti-gc8` | 250 PS / 309 Nm | 340 PS | — | 1,000 | 95,000 |
+| 1994 | NISMO 270R | `silvia-270r-s14` | 270 PS / 343 Nm | 400 PS | 50 | 1,000 | 160,000 |
+| 1996 | NISMO 400R | `skyline-400r-bcnr33` | 400 PS / 469 Nm | 600 PS | 44 | 2,000 | 400,000 |
+| 1998 | Subaru Impreza 22B STi | `impreza-22b-gc8` | 280 PS / 363 Nm | 400 PS | 400 | 2,000 | 350,000 |
+| 2000 | Subaru Impreza S201 | `impreza-s201-gc8` | 300 PS / 353 Nm | 380 PS | 300 | 1,000 | 130,000 |
+| 2002 | Subaru Impreza S202 | `impreza-s202-gdb` | 320 PS / 384 Nm | 400 PS | 400 | 1,000 | 140,000 |
+| 2004 | Subaru Impreza S203 | `impreza-s203-gdb` | 320 PS / 422 Nm | 420 PS | 555 | 1,000 | 150,000 |
+| 2005 | Subaru Impreza S204 | `impreza-s204-gdb` | 320 PS / 432 Nm | 430 PS | 600 | 1,000 | 160,000 |
+| 2005 | NISMO R34 GT-R Z-tune | `skyline-ztune-bnr34` | 500 PS / 540 Nm | 600 PS | 19 | 2,000 | 450,000 |
+| 2007 | Fairlady Z NISMO Type 380RS | `fairlady-380rs-z33` | 350 PS / 397 Nm | 390 PS | 300 | 2,000 | 170,000 |
+| 2010 | Subaru Impreza R205 | `impreza-r205-grb` | 320 PS / 432 Nm | 420 PS | 400 | 1,000 | 150,000 |
+| 2011 | Subaru Impreza S206 | `impreza-s206-gvb` | 320 PS / 431 Nm | 430 PS | 300 | 1,000 | 165,000 |
+| 2013 | Fairlady Z NISMO | `fairlady-nismo-z34` | 355 PS / 374 Nm | 500 PS | — | 1,000 | 110,000 |
+| 2014 | Nissan GT-R NISMO | `gtr-nismo-r35` | 600 PS / 652 Nm | 800 PS | — | 2,000 | 260,000 |
+| 2015 | Subaru WRX STI S207 | `wrx-s207-vab` | 328 PS / 431 Nm | 420 PS | 400 | 2,000 | 175,000 |
+| 2017 | Subaru WRX STI S208 | `wrx-s208-vab` | 329 PS / 432 Nm | 430 PS | 450 | 2,000 | 185,000 |
+| 2020 | WRX STI EJ20 Final Edition | `wrx-ej20-final-vab` | 308 PS / 422 Nm | 400 PS | 555 | 1,000 | 155,000 |
+| 2021 | Nissan GT-R NISMO Special Edition | `gtr-nismo-se-r35` | 600 PS / 652 Nm | 700 PS | 300 | 2,000 | 380,000 |
 
 ## The builds
 
