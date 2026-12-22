@@ -1,12 +1,14 @@
-// draw-cars.ts — draws the STI and NISMO posters as SVG: node calgary-gta/marketplace/art/draw-cars.ts
+// draw-cars.ts — draws the car posters as SVG: node calgary-gta/marketplace/art/draw-cars.ts
 // Mountains come from the terrain heightmaps, the street sign from each build's testRoad. No stats in the art.
 import { readFileSync, writeFileSync } from "node:fs";
 import { inflateSync } from "node:zlib";
 import { sampleHeight, type InstanceId } from "../../terrain/terrain.ts";
+import { behemothRalliart } from "../../vehicles/behemoth-ralliart.ts";
 import { stiNismoBuilds } from "../../vehicles/sti-nismo.ts";
 import { box, dot, flat, INK, line, poster, shape } from "./kit.ts";
 
-type Model = (typeof stiNismoBuilds)[number]["model"];
+const cars = [...stiNismoBuilds, ...behemothRalliart];
+type Model = (typeof cars)[number]["model"];
 type Point = [x: number, y: number, radius?: number];
 type Wing = "low" | "tall" | "gt" | "roof";
 /** Side view in mm: x runs from the nose, y up from the road. Rounded, for proportion only. */
@@ -14,7 +16,7 @@ type Body = {
   length: number; height: number; wheelbase: number; nose: number; hood: number; cowl: [number, number];
   roof: [number, number]; deck: [number, number]; doors: 2 | 4; hatch?: boolean; lamp: "slim" | "tall" | "swept"; tail: "round" | "block";
 };
-type Look = { body: Body; paint: string; light: string; dark: string; wheel: string; spokes: number; wing: Wing; stripe?: string; flares?: boolean; hoodPaint?: string; sky: number };
+type Look = { body: Body; paint: string; light: string; dark: string; wheel: string; spokes: number; wing: Wing; stripe?: string; flares?: boolean; hoodPaint?: string; scoop?: boolean; slashes?: boolean; sky: number };
 
 const legacy: Body = { length: 4510, height: 1395, wheelbase: 2580, nose: 900, hood: 700, cowl: [1360, 930], roof: [1990, 3080], deck: [3750, 1000], doors: 4, lamp: "slim", tail: "block" };
 const gc8: Body = { length: 4350, height: 1405, wheelbase: 2520, nose: 850, hood: 700, cowl: [1290, 930], roof: [1900, 2950], deck: [3600, 1010], doors: 4, lamp: "slim", tail: "block" };
@@ -29,6 +31,13 @@ const s14: Body = { length: 4500, height: 1295, wheelbase: 2525, nose: 920, hood
 const z33: Body = { length: 4420, height: 1305, wheelbase: 2650, nose: 830, hood: 700, cowl: [1370, 940], roof: [2110, 2620], deck: [3960, 960], doors: 2, lamp: "tall", tail: "block" };
 const z34: Body = { length: 4330, height: 1315, wheelbase: 2550, nose: 840, hood: 710, cowl: [1310, 950], roof: [2040, 2560], deck: [3870, 980], doors: 2, lamp: "swept", tail: "block" };
 const r35: Body = { length: 4690, height: 1370, wheelbase: 2780, nose: 950, hood: 750, cowl: [1430, 960], roof: [2150, 2950], deck: [4000, 1060], doors: 2, lamp: "swept", tail: "round" };
+const s13: Body = { length: 4470, height: 1290, wheelbase: 2475, nose: 930, hood: 650, cowl: [1470, 880], roof: [2100, 2790], deck: [3640, 950], doors: 2, lamp: "slim", tail: "block" };
+const st205: Body = { length: 4420, height: 1305, wheelbase: 2535, nose: 950, hood: 680, cowl: [1440, 900], roof: [2090, 2750], deck: [3850, 990], doors: 2, lamp: "tall", tail: "block" };
+const ba5: Body = { length: 4510, height: 1295, wheelbase: 2565, nose: 910, hood: 660, cowl: [1420, 880], roof: [2050, 2930], deck: [3690, 950], doors: 2, lamp: "slim", tail: "block" };
+const e39: Body = { length: 4560, height: 1440, wheelbase: 2600, nose: 900, hood: 740, cowl: [1330, 960], roof: [1950, 3080], deck: [3730, 1040], doors: 4, lamp: "slim", tail: "block" };
+const gto: Body = { length: 4555, height: 1285, wheelbase: 2470, nose: 1010, hood: 670, cowl: [1530, 890], roof: [2180, 2800], deck: [3960, 980], doors: 2, lamp: "slim", tail: "block" };
+const ef8: Body = { length: 3800, height: 1270, wheelbase: 2300, nose: 790, hood: 670, cowl: [1200, 890], roof: [1810, 2480], deck: [3580, 960], doors: 2, hatch: true, lamp: "slim", tail: "block" };
+const cz4: Body = { length: 4495, height: 1480, wheelbase: 2650, nose: 900, hood: 790, cowl: [1260, 1010], roof: [1970, 3080], deck: [3820, 1110], doors: 4, lamp: "swept", tail: "block" };
 
 const blue = { paint: "#1f4fa8", light: "#5f92e6", dark: "#12306c" };
 const white = { paint: "#e9ecea", light: "#ffffff", dark: "#aab4b8" };
@@ -58,6 +67,15 @@ const looks: Record<Model, Look> = {
   "wrx-s208-vab": { body: vab, ...gunmetal, wheel: grey, spokes: 10, wing: "gt", flares: true, sky: 5 },
   "wrx-ej20-final-vab": { body: vab, ...blue, wheel: gold, spokes: 10, wing: "tall", flares: true, stripe: red, sky: 0 },
   "gtr-nismo-se-r35": { body: r35, paint: "#747c82", light: "#a9b1b6", dark: "#4a5156", wheel: "#23272d", spokes: 6, wing: "gt", flares: true, stripe: red, hoodPaint: "#2b2f37", sky: 1 },
+  "silvia-s13": { body: s13, paint: "#2f8f86", light: "#7fd0c4", dark: "#1a5b56", wheel: "#e9ecea", spokes: 5, wing: "low", sky: 3 },
+  "celica-st205": { body: st205, ...white, wheel: grey, spokes: 6, wing: "tall", scoop: true, sky: 2 },
+  "prelude-ba5": { body: ba5, paint: "#b8252c", light: "#f06a62", dark: "#74131a", wheel: grey, spokes: 10, wing: "low", sky: 0 },
+  "galant-vr4": { body: e39, paint: "#3b5a48", light: "#7ea08b", dark: "#22382c", wheel: grey, spokes: 5, wing: "low", sky: 5 },
+  "3000gt-vr4": { body: gto, paint: "#c4262e", light: "#ff7a6e", dark: "#7c131b", wheel: grey, spokes: 5, wing: "tall", sky: 4 },
+  "skyline-bnr32": { body: r32, ...black, wheel: bronze, spokes: 6, wing: "tall", flares: true, sky: 1 },
+  "crx-ef8": { body: ef8, paint: "#e3b51d", light: "#ffe272", dark: "#9a740b", wheel: "#e9ecea", spokes: 5, wing: "roof", flares: true, sky: 2 },
+  "skyline-bnr34": { body: r34, ...blue, wheel: bronze, spokes: 6, wing: "tall", flares: true, sky: 5 },
+  "lancer-evo-x-ralliart": { body: cz4, ...white, wheel: "#3a4048", spokes: 10, wing: "gt", flares: true, hoodPaint: "#2b2f37", slashes: true, sky: 1 },
 };
 
 // sky, glow, mountains back to front, road, lit
@@ -221,6 +239,10 @@ function car(look: Look, scoop: boolean): string {
     + line(`M${X(doorBack - 230)} ${Y(belt(doorBack) - 150)}h26`, INK, 6) + (b.doors === 4 ? line(`M${X(rear - 330)} ${Y(belt(rear) - 160)}h26`, INK, 6) : "")
     + shape(path([[cowlX + 260, belt(cowlX) + 20, 20], [cowlX + 250, belt(cowlX) + 150, 40], [cowlX + 430, belt(cowlX) + 150, 40], [cowlX + 430, belt(cowlX) + 30, 30]]), paint, 4)
     + (look.stripe ? line(`M${X(30)} ${Y(235)}H${X(L - 110)}`, look.stripe, 7) : "")
+    + (look.slashes ? Array.from({ length: 10 }, (_, i) => { // red-to-orange rally slashes along the doors
+      const x = doorFront + 190 + i * 92 + (i > 4 ? 70 : 0);
+      return flat(path([[x, 460], [x + 110, 850], [x + 160, 850], [x + 50, 460]]), i > 4 ? "#f0702c" : "#d2282e");
+    }).join("") : "")
     // Front bumper intake, lip, lamps.
     + shape(path([[20, 270, 10], [30, 430, 20], [270, 420, 30], [220, 260, 20]]), "#0f1216", 3)
     + shape(path([[-45, 150, 10], [-45, 195, 15], [front - 380, 205, 10], [front - 380, 150, 10]]), "#1a1d22", 3)
@@ -233,8 +255,8 @@ function car(look: Look, scoop: boolean): string {
     + arch(front) + arch(rear) + wheel(front) + wheel(rear);
 }
 
-for (const [i, build] of stiNismoBuilds.entries()) {
+for (const [i, build] of cars.entries()) {
   const look = looks[build.model];
-  const svg = poster(backdrop(look, i, build.testRoad.split("|")[0]), car(look, build.maker === "STI"), "translate(0 -4)");
+  const svg = poster(backdrop(look, i, build.testRoad.split("|")[0]), car(look, build.maker === "STI" || look.scoop === true), "translate(0 -4)");
   writeFileSync(new URL(`../images/${build.image}`, import.meta.url), svg);
 }

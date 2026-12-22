@@ -7,6 +7,7 @@ import test from "node:test";
 import { Ledger } from "./ledger.ts";
 import { createMarketplaceServer, mintSession, readSession } from "./server.ts";
 import { MarketplaceService } from "./service.ts";
+import { behemothRalliart } from "../vehicles/behemoth-ralliart.ts";
 import { stiNismoBuilds } from "../vehicles/sti-nismo.ts";
 import { weaponListings } from "./weapons.ts";
 
@@ -104,11 +105,11 @@ test("raising a price does not let earlier buyers sell back at a profit", () => 
   }
 });
 
-test("each STI and NISMO build goes on sale once: 15 copies, $5 or $10, one per player", () => {
-  const service = setup({ catalog: stiNismoBuilds }, 40000);
+test("each car goes on sale once: 15 copies, $5 or $10, one per player", () => {
+  const service = setup({ catalog: [...behemothRalliart, ...stiNismoBuilds] }, 40000);
   const page = service.catalog({ pageSize: 100 });
   assert.ok(page.ok);
-  assert.equal(page.total, 20);
+  assert.equal(page.total, 29);
   for (const item of page.items) {
     assert.equal(item.stock, 15);
     assert.ok(item.price === 1000 || item.price === 2000, item.model);

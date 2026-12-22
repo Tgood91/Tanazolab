@@ -10,10 +10,11 @@ import { createServer, type IncomingMessage, type ServerResponse } from "node:ht
 import { CashOutService, type CashOutIntent } from "./cashout.ts";
 import { Ledger } from "./ledger.ts";
 import { MarketplaceService, type TradeIntent } from "./service.ts";
+import { behemothRalliart } from "../vehicles/behemoth-ralliart.ts";
 import { stiNismoBuilds } from "../vehicles/sti-nismo.ts";
 import { weaponListings } from "./weapons.ts";
 
-const listings = [...weaponListings, ...stiNismoBuilds];
+const listings = [...weaponListings, ...behemothRalliart, ...stiNismoBuilds];
 const PLAYER = /^[A-Za-z0-9_-]{1,64}$/;
 const MAX_BODY = 4096;
 

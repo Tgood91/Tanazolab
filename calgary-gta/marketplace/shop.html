@@ -58,7 +58,7 @@
   <span class="balance" id="balance"></span>
   <nav aria-label="Departments">
     <button type="button" data-dept="weapons" aria-pressed="true">Weapons</button>
-    <button type="button" data-dept="cars" aria-pressed="false">STI &amp; NISMO</button>
+    <button type="button" data-dept="cars" aria-pressed="false">JDM cars</button>
   </nav>
   <input id="search" type="search" placeholder="Search" aria-label="Search this department">
 </header>
@@ -144,9 +144,10 @@ function card(item) {
   const stats = (item.model ? [
     ["Year", item.year],
     ["Chassis", item.chassis],
-    ["Engine", `${item.engine}, ${item.drivetrain}`],
+    ["Engine", item.engine],
+    ["Drive", [item.drivetrain, item.gearbox].filter(Boolean).join(", ")],
     ["Factory", `${item.powerPs} PS, ${item.torqueNm} Nm`],
-    ["Build target", `${item.buildPs} PS`],
+    ["Build target", item.build ?? (item.buildPs && `${item.buildPs} PS`)],
     ["Made", item.units],
     ["Test drive", item.testRoad.split("|")[0]],
   ] : [

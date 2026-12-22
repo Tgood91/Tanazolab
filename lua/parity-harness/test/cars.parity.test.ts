@@ -1,31 +1,40 @@
-// Compares sti-nismo.lua with sti-nismo.ts directly, and checks that everything a build points at exists.
+// Compares the car listings in Lua and TypeScript directly, and checks that everything a build points at exists.
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
 import { edgeFade, sampleHeight, surfaceBand } from "../../../calgary-gta/terrain/terrain.ts";
+import { behemothRalliart } from "../../../calgary-gta/vehicles/behemoth-ralliart.ts";
 import { jdmMarketplace } from "../../../calgary-gta/vehicles/jdm-marketplace.ts";
 import { stiNismoBuilds } from "../../../calgary-gta/vehicles/sti-nismo.ts";
 
 const root = new URL("../../../", import.meta.url);
 const read = (path: string) => readFileSync(new URL(path, root), "utf8");
 
-test("sti-nismo.lua and sti-nismo.ts hold the same builds", () => {
-  const rows = read("calgary-gta/vehicles/sti-nismo.lua").match(/^ {2}\{.*\},$/gm) ?? [];
-  const lua = rows.map((row) => JSON.parse(row.trim().slice(0, -1).replace(/(\w+) = /g, '"$1": ')));
-  assert.deepStrictEqual(lua, stiNismoBuilds);
-});
+for (const [file, listings] of [["sti-nismo", stiNismoBuilds], ["behemoth-ralliart", behemothRalliart]] as const) {
+  test(`${file}.lua and ${file}.ts hold the same cars`, () => {
+    const rows = read(`calgary-gta/vehicles/${file}.lua`).match(/^ {2}\{.*\},$/gm) ?? [];
+    const lua = rows.map((row) => JSON.parse(row.trim().slice(0, -1).replace(/(\w+) = /g, '"$1": ')));
+    assert.deepStrictEqual(lua, listings);
+  });
+}
 
-test("every build has its poster, road and build sheet, and no model is listed twice", () => {
+test("every car has its poster and road, builds have a sheet, and no model is listed twice", () => {
   const roads = JSON.parse(read("calgary-gta/map/roads-map.json"));
   const sheets = read("behemoth/STI-NISMO.md");
-  const models = [...stiNismoBuilds, ...jdmMarketplace].map((car) => car.model);
+  const cars = [...behemothRalliart, ...stiNismoBuilds];
+  const models = cars.map((car) => car.model);
+  const eight = (list: readonly { model: string; name: string; class: string }[]) =>
+    list.filter((car) => car.class === "behemoth").map((car) => [car.model, car.name]);
+  assert.deepEqual(eight(behemothRalliart), eight(jdmMarketplace));
   assert.equal(new Set(models).size, models.length);
-  for (const build of stiNismoBuilds) {
+  for (const build of cars) {
     assert.ok(existsSync(new URL(`calgary-gta/marketplace/images/${build.image}`, root)), build.image);
     assert.ok(roads[build.testRoad], build.testRoad);
+    assert.equal(build.available, "price" in build, `${build.model}: only priced builds are available`);
+  }
+  for (const build of stiNismoBuilds) {
     assert.ok(sheets.includes(`\`${build.model}\``), `${build.model} has no build sheet`);
     assert.ok(build.buildPs > build.powerPs, build.model);
-    assert.equal(build.available, "price" in build, `${build.model}: only priced builds are available`);
   }
 });
 

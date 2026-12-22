@@ -1,4 +1,5 @@
 // Calgary GTA marketplace split 2026-12-18
+// The shop sells the Behemoth 8 from behemoth-ralliart.ts at launch prices; the prices here are not live.
 export const jdmMarketplace = [
   { model: "silvia-s13", name: "Nissan Silvia K's S13", class: "behemoth", section: "jdm", price: 165000 },
   { model: "celica-st205", name: "Toyota Celica GT-Four ST205", class: "behemoth", section: "jdm", price: 145000 },
