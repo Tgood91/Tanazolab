@@ -2,6 +2,20 @@
 
 Tanaz's code vault — ALL code logged in one place.
 
+## Calgary GTA
+
+In-game shots from downtown Calgary. The game's code is in
+[Kotlin-gta-agenic-actions](https://github.com/Tgood91/Kotlin-gta-agenic-actions).
+
+![Black coupe on an evening street with the Rockies behind](calgary-gta/images/evening-drive.webp)
+
+<img src="calgary-gta/images/first-person.webp" alt="First-person view with a rifle beside the black coupe" width="49%">
+<img src="calgary-gta/images/rally-lever-action.webp" alt="First-person view with an engraved lever-action beside the blue rally car" width="49%">
+<img src="calgary-gta/images/convoy-fight.webp" alt="Blue rally car facing an armed convoy" width="49%">
+<img src="calgary-gta/images/showroom.webp" alt="Marketplace showroom with a white sedan on the turntable" width="49%">
+
+Map data © OpenStreetMap contributors.
+
 ## Folders
 - `bushido-dex/` — Bushido DEX / Dojo
 - `calgary-gta/` — Calgary GTA / GTA RP

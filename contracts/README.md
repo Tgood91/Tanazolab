@@ -1,6 +1,6 @@
 # contracts
 
-Three contracts to deploy, all unaudited and Base Sepolia only: `SilverPricer`, `SilverEscrow`, `CalgaryMarketplace`.
+Three contracts, all unaudited. Live on Base Sepolia, and on Base mainnet with cash-outs paused: `SilverPricer`, `SilverEscrow`, `CalgaryMarketplace`.
 Solidity 0.8.26, 1,111 optimizer runs, Solady 0.1.27, GPL-3.0-or-later. `SilverCashOut` below is the earlier, simpler
 cash-out contract. Deploy one or the other, not both.
 
@@ -28,6 +28,18 @@ Deployed 2026-12-22. Source verified on Blockscout and Sourcify.
 | `SilverEscrow` | [`0x77Ddf76EBC946Ac570701FcE04d73caD463afa3c`](https://base-sepolia.blockscout.com/address/0x77Ddf76EBC946Ac570701FcE04d73caD463afa3c?tab=contract) |
 | `CalgaryMarketplace` | [`0x878F4561D3a49544E42e5216Dc6376d3c19D9398`](https://base-sepolia.blockscout.com/address/0x878F4561D3a49544E42e5216Dc6376d3c19D9398?tab=contract) |
 
+### Live on Base mainnet
+
+Deployed 2026-12-22. Unaudited, empty, cash-outs paused and nothing listed. Source is an exact match on Sourcify. Do not
+send USDC to these until the checklist under "Deploy to Base mainnet" is done. The signer set at deployment is an everyday
+wallet, so replace it with `setSigner` before unpausing.
+
+| Contract | Address |
+|---|---|
+| `SilverPricer` | [`0x160fD2fB0ea5E8a16d0FD395b7D520B2fcC26D6f`](https://repo.sourcify.dev/8453/0x160fD2fB0ea5E8a16d0FD395b7D520B2fcC26D6f) |
+| `SilverEscrow` | [`0xe24ADB72fA03ba54F1df0a70eC4153A45afcE9ba`](https://repo.sourcify.dev/8453/0xe24ADB72fA03ba54F1df0a70eC4153A45afcE9ba) |
+| `CalgaryMarketplace` | [`0x1509505dB2D72225Abb8b747a4D5eA01fB4C2331`](https://repo.sourcify.dev/8453/0x1509505dB2D72225Abb8b747a4D5eA01fB4C2331) |
+
 ### Deploy to Base Sepolia
 
 `SIGNER` is the game server's address. It must differ from `DEPLOYER`, which becomes the owner. The script refuses other
@@ -43,6 +55,21 @@ Or deploy from a wallet: open `deploy-page/index.html` in the wallet app's brows
 loads no outside scripts. After changing a contract, run `forge build && node deploy-page/build.mjs` to update it.
 
 Afterwards send testnet USDC to the escrow for the reserve, and add items with `setListings`. Nothing is for sale until then.
+
+### Deploy to Base mainnet
+
+Unaudited: deploy empty and keep USDC out until an outside audit is done. `deploy-page/mainnet.html` is generated from
+`index.html` by `build.mjs`, so both run the same code. It uses Circle's mainnet USDC
+(`0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913`) and asks for five transactions. The fifth pauses cash-outs. By default the
+signer is an address nobody controls, so no claim can be signed.
+
+Before opening it to players:
+
+1. On Base Sepolia, buy an item and cash out Silver with the real game server.
+2. Get an outside audit, and legal advice on paying players USDC for in-game Silver.
+3. Create a signer key on the game server that is used for nothing else, then call `setSigner`.
+4. Move ownership to a multisig (`requestOwnershipHandover`, then `completeOwnershipHandover`).
+5. Set a low `setGlobalDailyCap`, fund a small reserve, add listings, then call `setPaused(false)`.
 
 ### Add-only products: `ProductCatalog`
 
@@ -69,7 +96,7 @@ changing the revenue depositor.
 
 ### Test
 
-`forge test` runs every fuzz test 50,000 times. For a quick pass: `FOUNDRY_FUZZ_RUNS=500 forge test`.
+`forge test` runs every fuzz test 50,000 times. Set `BASE_RPC_URL` to also test against real mainnet USDC on a fork. For a quick pass: `FOUNDRY_FUZZ_RUNS=500 forge test`.
 
 ## SilverCashOut (earlier version, unaudited, Base Sepolia only)
 
