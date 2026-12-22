@@ -38,6 +38,7 @@ const e39: Body = { length: 4560, height: 1440, wheelbase: 2600, nose: 900, hood
 const gto: Body = { length: 4555, height: 1285, wheelbase: 2470, nose: 1010, hood: 670, cowl: [1530, 890], roof: [2180, 2800], deck: [3960, 980], doors: 2, lamp: "slim", tail: "block" };
 const ef8: Body = { length: 3800, height: 1270, wheelbase: 2300, nose: 790, hood: 670, cowl: [1200, 890], roof: [1810, 2480], deck: [3580, 960], doors: 2, hatch: true, lamp: "slim", tail: "block" };
 const cz4: Body = { length: 4495, height: 1480, wheelbase: 2650, nose: 900, hood: 790, cowl: [1260, 1010], roof: [1970, 3080], deck: [3820, 1110], doors: 4, lamp: "swept", tail: "block" };
+const d33: Body = { length: 4380, height: 1265, wheelbase: 2510, nose: 950, hood: 650, cowl: [1430, 870], roof: [2070, 2650], deck: [3830, 960], doors: 2, lamp: "swept", tail: "block" };
 
 const blue = { paint: "#1f4fa8", light: "#5f92e6", dark: "#12306c" };
 const white = { paint: "#e9ecea", light: "#ffffff", dark: "#aab4b8" };
@@ -76,6 +77,7 @@ const looks: Record<Model, Look> = {
   "crx-ef8": { body: ef8, paint: "#e3b51d", light: "#ffe272", dark: "#9a740b", wheel: "#e9ecea", spokes: 5, wing: "roof", flares: true, sky: 2 },
   "skyline-bnr34": { body: r34, ...blue, wheel: bronze, spokes: 6, wing: "tall", flares: true, sky: 5 },
   "lancer-evo-x-ralliart": { body: cz4, ...white, wheel: "#3a4048", spokes: 10, wing: "gt", flares: true, hoodPaint: "#2b2f37", slashes: true, sky: 1 },
+  "eclipse-gsx-d33a": { body: d33, paint: "#6fae2e", light: "#b6e670", dark: "#3f6a17", wheel: "#e9ecea", spokes: 5, wing: "tall", sky: 4 },
 };
 
 // sky, glow, mountains back to front, road, lit

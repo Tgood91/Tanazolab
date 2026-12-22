@@ -19,6 +19,15 @@ with a 5-speed manual. In 2011 the 6-speed Evo X was the twin-clutch car, and th
 turbo, fuel pump and injectors; coilovers; plated front and rear diffs. *Flag:* the twin-clutch gearbox needs upgraded
 clutches and a fluid cooler before the torque goes up. The Evo X never had a factory 6-speed manual.
 
+# Mitsubishi Eclipse GSX (1999)
+
+Model `eclipse-gsx-d33a`. Chassis D33A, 4G63T 2.0 turbo, AWD, 5-speed. Factory 210 hp (213 PS) and 290 Nm; the build is
+**300 hp**.
+
+**The build (proposed, ungraded, no part numbers yet):** larger turbo, injectors, fuel pump, front-mount intercooler,
+exhaust and a tune. *Flag:* check crankshaft end play before adding power; this engine generation is known for thrust
+bearing wear. The car was built in Illinois, so it is a Mitsubishi but not a Japan-built one.
+
 ## Behemoth 8 factory figures
 
 The listings show these next to each car. The builds themselves are in [README.md](README.md).
@@ -44,5 +53,6 @@ The listings show these next to each car. The builds themselves are in [README.m
 [E39A](https://www.goo-net.com/catalog/MITSUBISHI/GALANT/4005007/) ·
 [GTO](https://en.wikipedia.org/wiki/Mitsubishi_3000GT) ·
 [EF8 and VTEC](https://global.honda/en/tech/engine/car/B16A_integra_vtec/) ·
+[Eclipse](https://en.wikipedia.org/wiki/Mitsubishi_Eclipse), [GSX data](https://www.encycarpedia.com/us/mitsubishi/97-eclipse-gsx-coupe) ·
 [BNR32](https://en.wikipedia.org/wiki/Nissan_Skyline_GT-R) ·
 [BNR34](https://www.nissan-global.com/EN/HERITAGE/280_skyline_gt-r_v-spec_ii.html)

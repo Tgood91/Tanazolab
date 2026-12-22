@@ -109,7 +109,7 @@ test("each car goes on sale once: 15 copies, $5 or $10, one per player", () => {
   const service = setup({ catalog: [...behemothRalliart, ...stiNismoBuilds] }, 40000);
   const page = service.catalog({ pageSize: 100 });
   assert.ok(page.ok);
-  assert.equal(page.total, 29);
+  assert.equal(page.total, 30);
   for (const item of page.items) {
     assert.equal(item.stock, 15);
     assert.ok(item.price === 1000 || item.price === 2000, item.model);
