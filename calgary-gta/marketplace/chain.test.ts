@@ -1,4 +1,4 @@
-// Runs the real signer, RPC code and SilverCashOut contract against a throwaway local chain.
+// Runs the real signer, RPC code and both cash-out contracts against a throwaway local chain.
 // Skipped unless ANVIL_RPC_URL is set. To run it:
 //   (cd ../../contracts && npm ci && forge build)
 //   anvil --chain-id 84532 --slots-in-an-epoch 1 &
@@ -16,7 +16,7 @@ import { MarketplaceService } from "./service.ts";
 
 const rpcUrl = process.env.ANVIL_RPC_URL;
 
-test("real contract: one claim pays, one expires and is refunded", { skip: !rpcUrl }, async () => {
+for (const kind of ["SilverCashOut", "SilverEscrow"]) test(`${kind}: one claim pays, one expires and is refunded`, { skip: !rpcUrl }, async () => {
   const shared = { chain: baseSepolia, transport: http(rpcUrl) };
   const reader = createPublicClient({ ...shared, pollingInterval: 50 });
   const anvil = createTestClient({ ...shared, mode: "anvil" });
@@ -25,14 +25,17 @@ test("real contract: one claim pays, one expires and is refunded", { skip: !rpcU
   const load = (path: string) =>
     JSON.parse(readFileSync(new URL(`../../contracts/out/${path}.json`, import.meta.url), "utf8"));
   const usdcJson = load("MockUSDC.sol/MockUSDC");
-  const cashJson = load("SilverCashOut.sol/SilverCashOut");
+  const cashJson = load(`${kind}.sol/${kind}`);
   const deploy = async (json: any, args: unknown[]): Promise<Address> => {
     const hash = await wallet.deployContract({ account: owner, abi: json.abi, bytecode: json.bytecode.object, args });
     return (await reader.waitForTransactionReceipt({ hash })).contractAddress!;
   };
   const privateKey = generatePrivateKey();
   const usdc = await deploy(usdcJson, []);
-  const contract = await deploy(cashJson, [usdc, owner, privateKeyToAccount(privateKey).address, 100_000n]);
+  const signer = privateKeyToAccount(privateKey).address;
+  const contract = await deploy(cashJson, kind === "SilverEscrow"
+    ? [usdc, signer, await deploy(load("SilverPricer.sol/SilverPricer"), [])]
+    : [usdc, owner, signer, 100_000n]);
   await reader.waitForTransactionReceipt({
     hash: await wallet.writeContract({ account: owner, address: usdc, abi: usdcJson.abi, functionName: "mint", args: [contract, 100_000_000n] }),
   });

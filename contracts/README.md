@@ -1,6 +1,41 @@
 # contracts
 
-## SilverCashOut (unaudited, Base Sepolia only)
+Three contracts to deploy, all unaudited and Base Sepolia only: `SilverPricer`, `SilverEscrow`, `CalgaryMarketplace`.
+Solidity 0.8.26, 1,111 optimizer runs, Solady 0.1.27, GPL-3.0-or-later. `SilverCashOut` below is the earlier, simpler
+cash-out contract. Deploy one or the other, not both.
+
+| Contract | What it does |
+|---|---|
+| `SilverPricer` | The fixed peg: 1 Silver = 5,000 micro-USDC. No owner. |
+| `SilverEscrow` | Holds USDC in two pots. The reserve pays signed player claims. Revenue is what the marketplace earned. Neither can spend the other. |
+| `CalgaryMarketplace` | Sells listed items for USDC and sends every payment to the escrow's revenue pot. Holds nothing and cannot pay out. |
+
+Limits: 20,000 Silver per player per UTC day (fixed) and 100,000 for everyone (the owner can change it). The owner can pause,
+freeze a player, replace the signer, withdraw revenue, and withdraw the reserve only while paused.
+
+**Two rules for the game server**
+
+1. An item bought with USDC must not be resold for Silver. Otherwise buying and cashing out becomes a way to buy Silver.
+2. The on-chain stock and the Silver shop's stock are separate counters. Split the 15 copies between them.
+
+### Deploy to Base Sepolia
+
+`SIGNER` is the game server's address. It must differ from `DEPLOYER`, which becomes the owner. The script refuses other
+chains and the burned signer. Simulate first, then add `--account <name> --broadcast --verify`. Never put a key in env.
+
+```bash
+npm ci
+DEPLOYER=<addr> SIGNER=<addr> \
+  forge script script/DeploySilver.s.sol:DeploySilver --rpc-url https://sepolia.base.org
+```
+
+Afterwards send testnet USDC to the escrow for the reserve, and add items with `setListings`. Nothing is for sale until then.
+
+### Test
+
+`forge test` runs every fuzz test 50,000 times. For a quick pass: `FOUNDRY_FUZZ_RUNS=500 forge test`.
+
+## SilverCashOut (earlier version, unaudited, Base Sepolia only)
 
 Pays USDC for Silver, following `calgary-gta/SILVER-SPEC.md`. The game server signs a `SilverClaim`; anyone can submit it,
 and the USDC always goes to the player named in it.

@@ -3,6 +3,7 @@ pragma solidity ^0.8.24;
 
 /// @dev Minimal Foundry cheatcode interface (no forge-std dependency).
 interface Vm {
+    function assume(bool) external;
     function warp(uint256) external;
     function chainId(uint256) external;
     function prank(address) external;
