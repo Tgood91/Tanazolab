@@ -18,6 +18,16 @@ freeze a player, replace the signer, withdraw revenue, and withdraw the reserve 
 1. An item bought with USDC must not be resold for Silver. Otherwise buying and cashing out becomes a way to buy Silver.
 2. The on-chain stock and the Silver shop's stock are separate counters. Split the 15 copies between them.
 
+### Live on Base Sepolia
+
+Deployed 2026-12-22. Source verified on Blockscout and Sourcify.
+
+| Contract | Address |
+|---|---|
+| `SilverPricer` | [`0x2d06d3E421f987D55739c0F16Ace49ce61D4D43e`](https://base-sepolia.blockscout.com/address/0x2d06d3E421f987D55739c0F16Ace49ce61D4D43e?tab=contract) |
+| `SilverEscrow` | [`0x77Ddf76EBC946Ac570701FcE04d73caD463afa3c`](https://base-sepolia.blockscout.com/address/0x77Ddf76EBC946Ac570701FcE04d73caD463afa3c?tab=contract) |
+| `CalgaryMarketplace` | [`0x878F4561D3a49544E42e5216Dc6376d3c19D9398`](https://base-sepolia.blockscout.com/address/0x878F4561D3a49544E42e5216Dc6376d3c19D9398?tab=contract) |
+
 ### Deploy to Base Sepolia
 
 `SIGNER` is the game server's address. It must differ from `DEPLOYER`, which becomes the owner. The script refuses other
