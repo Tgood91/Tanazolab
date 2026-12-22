@@ -1,5 +1,6 @@
 -- Calgary GTA marketplace split 2026-12-18 (fixed: Silvia K's apostrophe escaped)
 -- Section: JDM Marketplace (Behemoth 8 custom builds + catalog JDM) — 14 cars
+-- The shop sells the Behemoth 8 from behemoth-ralliart.lua at launch prices; the prices here are not live.
 JdmMarketplace = {
   { model = 'silvia-s13', name = "Nissan Silvia K's S13", class = 'behemoth', section = 'jdm', price = 403777 },
   { model = 'celica-st205', name = 'Toyota Celica GT-Four ST205', class = 'behemoth', section = 'jdm', price = 377777 },

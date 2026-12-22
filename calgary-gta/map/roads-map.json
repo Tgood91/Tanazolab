@@ -1,0 +1,110 @@
+{
+  "64 Ave NW|64 Ave Corridor|Calgary": {
+    "street": "64 Ave NW",
+    "zone": "64 Ave Corridor",
+    "city": "Calgary",
+    "samples": 45,
+    "minX": -920.3,
+    "maxX": -539.3,
+    "minY": -469.9,
+    "maxY": -356.2,
+    "minGroundZ": 1041.36,
+    "maxGroundZ": 1045.13,
+    "crossings": [
+      "Hunterdale Rd NW",
+      "Hunterview Dr NW"
+    ]
+  },
+  "68 Ave NW|Huntington Hills|Calgary": {
+    "street": "68 Ave NW",
+    "zone": "Huntington Hills",
+    "city": "Calgary",
+    "samples": 21,
+    "minX": -723,
+    "maxX": -37.1,
+    "minY": 183.1,
+    "maxY": 217.3,
+    "minGroundZ": 1038.3,
+    "maxGroundZ": 1059.61,
+    "crossings": [
+      "Huntercrest Rd NW",
+      "Hunterdale Rd NW",
+      "Hunterview Dr NW"
+    ]
+  },
+  "Huntercrest Rd NW|Huntington Hills|Calgary": {
+    "street": "Huntercrest Rd NW",
+    "zone": "Huntington Hills",
+    "city": "Calgary",
+    "samples": 11,
+    "minX": -4.4,
+    "maxX": 12.5,
+    "minY": -188.8,
+    "maxY": 178.5,
+    "minGroundZ": 1054.28,
+    "maxGroundZ": 1060.71,
+    "crossings": [
+      "68 Ave NW"
+    ]
+  },
+  "Hunterdale Rd NW|64 Ave Corridor|Calgary": {
+    "street": "Hunterdale Rd NW",
+    "zone": "64 Ave Corridor",
+    "city": "Calgary",
+    "samples": 5,
+    "minX": -731.4,
+    "maxX": -692.9,
+    "minY": -403.4,
+    "maxY": -316.9,
+    "minGroundZ": 1044.48,
+    "maxGroundZ": 1044.95,
+    "crossings": [
+      "64 Ave NW"
+    ]
+  },
+  "Hunterdale Rd NW|Huntington Hills|Calgary": {
+    "street": "Hunterdale Rd NW",
+    "zone": "Huntington Hills",
+    "city": "Calgary",
+    "samples": 35,
+    "minX": -824.7,
+    "maxX": -546.5,
+    "minY": -278.9,
+    "maxY": 378.8,
+    "minGroundZ": 1035.04,
+    "maxGroundZ": 1044.85,
+    "crossings": [
+      "68 Ave NW"
+    ]
+  },
+  "Hunterview Dr NW|64 Ave Corridor|Calgary": {
+    "street": "Hunterview Dr NW",
+    "zone": "64 Ave Corridor",
+    "city": "Calgary",
+    "samples": 1,
+    "minX": -527.7,
+    "maxX": -527.7,
+    "minY": -327.6,
+    "maxY": -327.6,
+    "minGroundZ": 1045.01,
+    "maxGroundZ": 1045.01,
+    "crossings": [
+      "64 Ave NW"
+    ]
+  },
+  "Hunterview Dr NW|Huntington Hills|Calgary": {
+    "street": "Hunterview Dr NW",
+    "zone": "Huntington Hills",
+    "city": "Calgary",
+    "samples": 43,
+    "minX": -515.5,
+    "maxX": -314.9,
+    "minY": -289.8,
+    "maxY": 185,
+    "minGroundZ": 1043.51,
+    "maxGroundZ": 1047.96,
+    "crossings": [
+      "68 Ave NW"
+    ]
+  }
+}

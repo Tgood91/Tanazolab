@@ -1,10 +1,10 @@
--- Mythical Black Draco (Tanaz call 2026-12-18)
+-- Mythical Black Draco (Tanaz call 2026-12-22)
 draco = {
   name = "Mythical Black Draco 7.62mm",
   mag = 32,
-  damage = -45,        -- HP per hit
-  damageVsTeflon = -45, -- ignores Teflon entirely
-  ignoresTeflon = true,
+  damage = -39,        -- HP per hit
+  damageVsTeflon = -35,
+  ignoresTeflon = false,
   fireMode = "full-auto",
   rpm = 600,
 }
@@ -13,9 +13,9 @@ draco = {
 const draco = {
   name: "Mythical Black Draco 7.62mm",
   mag: 32,
-  damage: -45,
-  damageVsTeflon: -45,
-  ignoresTeflon: true,
+  damage: -39,
+  damageVsTeflon: -35,
+  ignoresTeflon: false,
   fireMode: "full-auto", "three-round-burst", "single-shot"
   rpm: 600,
 };
