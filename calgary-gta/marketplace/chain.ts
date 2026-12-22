@@ -7,6 +7,7 @@ import type { CashOutChain } from "./cashout.ts";
 const abi = parseAbi([
   "function signer() view returns (address)",
   "function nonceUsed(address player, uint256 nonce) view returns (bool)",
+  "function eip712Domain() view returns (bytes1 fields, string name, string version, uint256 chainId, address verifyingContract, bytes32 salt, uint256[] extensions)",
 ]);
 
 const types = {
@@ -35,11 +36,15 @@ export async function connectCashOutChain(options: {
   const signer = await client.readContract({ address: contract, abi, functionName: "signer" });
   if (!isAddressEqual(signer, account.address)) throw new Error("the contract does not trust this signer key");
 
+  // SilverEscrow and SilverCashOut take the same claim but sign under different names.
+  const name = (await client.readContract({ address: contract, abi, functionName: "eip712Domain" }))[1];
+  if (name !== "SilverEscrow" && name !== "SilverCashOut") throw new Error(`"${name}" is not a cash-out contract`);
+
   return {
     chainId,
     contract,
     sign: (claim, terms) => account.signTypedData({
-      domain: { name: "SilverCashOut", version: "1", chainId: terms.chainId, verifyingContract: terms.contract as Address },
+      domain: { name, version: "1", chainId: terms.chainId, verifyingContract: terms.contract as Address },
       types,
       primaryType: "SilverClaim",
       message: {
