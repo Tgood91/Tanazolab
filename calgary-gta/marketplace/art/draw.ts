@@ -1,11 +1,11 @@
 // draw.ts — draws the shop's weapon posters as SVG: node calgary-gta/marketplace/art/draw.ts
 // One Calgary horizon, nine times of day. No stats in the art: those live in weapons.lua / weapons.ts.
 import { writeFileSync } from "node:fs";
+import { box, dot, flat, INK, line, poster, shape } from "./kit.ts";
 
 type Scene = { sky: string; glow: string; cloud: string; far: string; near: string; ground: string; lit: string };
 type Metal = { base: string; light: string; dark: string };
 
-const INK = "#0c0f14";
 const steel: Metal = { base: "#39424d", light: "#6f7d8b", dark: "#222932" };
 const black: Metal = { base: "#2a3038", light: "#58636f", dark: "#181c22" };
 const nickel: Metal = { base: "#aeb8bf", light: "#eef3f4", dark: "#75818a" };
@@ -15,16 +15,6 @@ const violet: Metal = { base: "#5b3a8c", light: "#9a74d6", dark: "#38215c" };
 const brass = "#e0a93b";
 const gold = "#f0c04d";
 
-// --- marks ---
-const shape = (d: string, fill: string, width = 5) =>
-  `<path d="${d}" fill="${fill}" fill-rule="evenodd" stroke="${INK}" stroke-width="${width}" stroke-linejoin="round"/>`;
-const flat = (d: string, fill: string) => `<path d="${d}" fill="${fill}"/>`;
-const line = (d: string, color: string, width = 4) =>
-  `<path d="${d}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"/>`;
-const dot = (x: number, y: number, r: number, fill: string, width = 3) =>
-  `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${INK}" stroke-width="${width}"/>`;
-const box = (x: number, y: number, w: number, h: number, r = 0) =>
-  `M${x + r} ${y}h${w - 2 * r}q${r} 0 ${r} ${r}v${h - 2 * r}q0 ${r} ${-r} ${r}h${-(w - 2 * r)}q${-r} 0 ${-r} ${-r}v${-(h - 2 * r)}q0 ${-r} ${r} ${-r}z`;
 /** A bar lit from above: base, light strip on top, shade underneath. */
 const bar = (x: number, y: number, w: number, h: number, m: Metal, r = 2) =>
   flat(box(x, y, w, h, r), m.base) + flat(box(x + 2, y + 2, w - 4, h * 0.26), m.light)
@@ -197,10 +187,6 @@ const posters: Record<string, { scene: Scene; art: string; lift?: number }> = {
 };
 
 for (const [name, { scene, art, lift = 0 }] of Object.entries(posters)) {
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675">`
-    + `<defs><pattern id="dots" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><circle cx="6" cy="6" r="2" fill="${INK}" opacity=".28"/></pattern>`
-    // One pale keyline around the whole weapon lifts it off the background, like a die-cut sticker.
-    + `<filter id="cut" x="-5%" y="-5%" width="110%" height="115%"><feMorphology in="SourceAlpha" operator="dilate" radius="5" result="fat"/><feFlood flood-color="#fbf4e4"/><feComposite in2="fat" operator="in" result="edge"/><feOffset in="fat" dx="10" dy="14" result="drop"/><feFlood flood-color="${INK}" flood-opacity=".45"/><feComposite in2="drop" operator="in" result="shade"/><feMerge><feMergeNode in="shade"/><feMergeNode in="edge"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`
-    + horizon(scene) + `<g filter="url(#cut)" transform="translate(0 ${lift}) rotate(-4 600 340)">${art}</g></svg>\n`;
+  const svg = poster(horizon(scene), art, `translate(0 ${lift}) rotate(-4 600 340)`);
   writeFileSync(new URL(`../images/${name}.svg`, import.meta.url), svg);
 }

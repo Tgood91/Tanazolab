@@ -10,8 +10,10 @@ import { createServer, type IncomingMessage, type ServerResponse } from "node:ht
 import { CashOutService, type CashOutIntent } from "./cashout.ts";
 import { Ledger } from "./ledger.ts";
 import { MarketplaceService, type TradeIntent } from "./service.ts";
+import { stiNismoBuilds } from "../vehicles/sti-nismo.ts";
 import { weaponListings } from "./weapons.ts";
 
+const listings = [...weaponListings, ...stiNismoBuilds];
 const PLAYER = /^[A-Za-z0-9_-]{1,64}$/;
 const MAX_BODY = 4096;
 
@@ -57,7 +59,7 @@ async function readIntent(req: IncomingMessage): Promise<Record<string, unknown>
 }
 
 export function createMarketplaceServer(service: MarketplaceService, secret: string, cashOuts?: CashOutService) {
-  const images = new Set(weaponListings.flatMap((item) => (item.image ? [item.image] : [])));
+  const images = new Set(listings.flatMap((item) => (item.image ? [item.image] : [])));
 
   async function handle(req: IncomingMessage, res: ServerResponse): Promise<void> {
     const url = new URL(req.url ?? "/", "http://localhost");
@@ -132,7 +134,7 @@ if (import.meta.main) {
     process.exit(1);
   }
   const ledger = new Ledger({ secret, file });
-  const service = new MarketplaceService({ catalog: weaponListings, ledger });
+  const service = new MarketplaceService({ catalog: listings, ledger });
 
   const { CASHOUT_CONTRACT: contract, CASHOUT_RPC_URL: rpcUrl, CASHOUT_SIGNER_KEY_FILE: keyFile } = process.env;
   let cashOuts: CashOutService | undefined;

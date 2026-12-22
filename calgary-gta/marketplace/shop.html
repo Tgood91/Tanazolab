@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Calgary Arms</title>
+<title>Calgary Marketplace</title>
 <style>
   :root {
     --table: #101315; --panel: #171c1f; --line: #2b3a42;
@@ -46,14 +46,21 @@
   #status { position: fixed; inset: auto 16px 16px; margin: auto; width: fit-content; max-width: calc(100% - 32px); padding: 10px 16px; background: #06222c; border: 1px solid var(--cyan); border-radius: 4px; }
   #status:empty { display: none; }
   #status.bad { background: #2c0f0a; border-color: var(--bad); }
+  nav { display: flex; gap: 8px; }
+  nav button { background: transparent; color: var(--text); border-color: var(--line); }
+  nav button[aria-pressed="true"] { background: var(--gold); border-color: var(--gold); color: #2a1f04; }
   .empty { color: var(--muted); }
 </style>
 </head>
 <body>
 <header>
-  <h1>Calgary Arms</h1>
+  <h1 id="title">Calgary Arms</h1>
   <span class="balance" id="balance"></span>
-  <input id="search" type="search" placeholder="Search weapons" aria-label="Search weapons">
+  <nav aria-label="Departments">
+    <button type="button" data-dept="weapons" aria-pressed="true">Weapons</button>
+    <button type="button" data-dept="cars" aria-pressed="false">STI &amp; NISMO</button>
+  </nav>
+  <input id="search" type="search" placeholder="Search" aria-label="Search this department">
 </header>
 <main id="shop"></main>
 <div id="status" role="status"></div>
@@ -70,7 +77,7 @@ const REASONS = {
 const $ = (id) => document.getElementById(id);
 const silver = (n) => `${n.toLocaleString("en-CA")} Silver`;
 const pendingKeys = new Map();
-let listings = [], account = null, busy = false, statusTimer;
+let department = "weapons", listings = [], account = null, busy = false, statusTimer;
 
 function el(tag, props = {}, ...children) {
   const node = Object.assign(document.createElement(tag), props);
@@ -133,12 +140,20 @@ function button(kind, label, item, disabled) {
 }
 
 function card(item) {
-  const stats = [
+  const stats = (item.model ? [
+    ["Year", item.year],
+    ["Chassis", item.chassis],
+    ["Engine", `${item.engine}, ${item.drivetrain}`],
+    ["Factory", `${item.powerPs} PS, ${item.torqueNm} Nm`],
+    ["Build target", `${item.buildPs} PS`],
+    ["Made", item.units],
+    ["Test drive", item.testRoad.split("|")[0]],
+  ] : [
     ["Mag", item.mag],
     ["Damage", item.damage !== undefined && `${item.damage} HP`],
     ["vs Teflon", item.ignoresTeflon ? "Ignores armour" : item.damageVsTeflon !== undefined && `${item.damageVsTeflon} HP`],
     ["Weight", item.weightKg && `${item.weightKg} kg`],
-  ].filter(([, value]) => value);
+  ]).filter(([, value]) => value);
   return el("article", { className: item.tier ?? "" },
     el("img", { src: `/images/${item.image}`, alt: "", loading: "lazy" }),
     el("div", { className: "body" },
@@ -151,18 +166,23 @@ function card(item) {
 function render() {
   $("balance").textContent = account ? silver(account.balance) : "Browsing only";
   const search = $("search").value.trim().toLowerCase();
-  const shown = listings.filter((item) => !item.ammoFor && `${item.name} ${item.class}`.toLowerCase().includes(search));
-  $("shop").replaceChildren(...(shown.length ? shown.map(card) : [el("p", { className: "empty", textContent: "No weapons match that search." })]));
+  const cars = department === "cars";
+  $("title").textContent = cars ? "Calgary JDM" : "Calgary Arms";
+  for (const tab of document.querySelectorAll("nav button")) tab.setAttribute("aria-pressed", tab.dataset.dept === department);
+  const shown = listings.filter((item) => !item.ammoFor && !!item.model === cars
+    && [item.name, item.class, item.maker, item.year, item.chassis, item.engine].join(" ").toLowerCase().includes(search));
+  $("shop").replaceChildren(...(shown.length ? shown.map(card) : [el("p", { className: "empty", textContent: "Nothing here matches that search." })]));
 }
 
 async function load() {
   const [catalog, me] = await Promise.all([api("/api/catalog?pageSize=100"), session ? api("/api/account") : null]);
-  listings = catalog.items;
+  listings = catalog.items.map((item) => ({ ...item, id: item.id ?? item.model }));
   account = me?.ok ? me : null;
   if (me && !me.ok) say(REASONS[me.reason] ?? "Could not load your account.", true);
 }
 
 $("search").addEventListener("input", render);
+for (const tab of document.querySelectorAll("nav button")) tab.addEventListener("click", () => { department = tab.dataset.dept; render(); });
 load().then(render).catch(() => say("Could not load the shop. Reload to try again.", true));
 </script>
 </body>
