@@ -77,7 +77,7 @@ export function createMarketplaceServer(service: MarketplaceService, secret: str
       const name = url.pathname.slice("/images/".length);
       if (!images.has(name)) return send(res, 404, { ok: false, reason: "not_found" });
       const image = await readFile(new URL(`./images/${name}`, import.meta.url));
-      res.writeHead(200, { "content-type": "image/jpeg", "cache-control": "public, max-age=3600" });
+      res.writeHead(200, { "content-type": name.endsWith(".svg") ? "image/svg+xml" : "image/jpeg", "cache-control": "public, max-age=3600" });
       res.end(image);
       return;
     }

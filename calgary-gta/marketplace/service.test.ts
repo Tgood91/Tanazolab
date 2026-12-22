@@ -144,7 +144,7 @@ test("HTTP API ignores client-sent price and player", async () => {
     const catalog = await (await fetch(`${base}/api/catalog?category=weapons&pageSize=5`)).json();
     assert.equal(catalog.total, 9);
     assert.equal((await fetch(`${base}/api/catalog?page=zero`)).status, 400);
-    assert.equal((await fetch(`${base}/images/glizzy19.jpg`)).status, 200);
+    assert.equal((await fetch(`${base}/images/glizzy19.svg`)).status, 200);
     assert.equal((await fetch(`${base}/images/..%2fserver.ts`)).status, 404);
   } finally {
     server.close();
