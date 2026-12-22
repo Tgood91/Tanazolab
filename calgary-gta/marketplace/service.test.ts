@@ -104,7 +104,7 @@ test("raising a price does not let earlier buyers sell back at a profit", () => 
   }
 });
 
-test("each STI and NISMO build goes on sale once, with 15 copies at $5 or $10", () => {
+test("each STI and NISMO build goes on sale once: 15 copies, $5 or $10, one per player", () => {
   const service = setup({ catalog: stiNismoBuilds }, 40000);
   const page = service.catalog({ pageSize: 100 });
   assert.ok(page.ok);
@@ -114,10 +114,18 @@ test("each STI and NISMO build goes on sale once, with 15 copies at $5 or $10", 
     assert.ok(item.price === 1000 || item.price === 2000, item.model);
   }
   const car = "impreza-sti-gc8";
-  assert.equal(reasonOf(service.buy("ana", intent(car, "copies-01", 10))), "purchased");
-  assert.equal(reasonOf(service.buy("ana", intent(car, "copies-02", 6))), "out_of_stock");
-  assert.equal(reasonOf(service.buy("ana", intent(car, "copies-03", 5))), "purchased");
+  assert.equal(reasonOf(service.buy("ana", intent(car, "copies-01", 2))), "player_limit");
+  assert.equal(reasonOf(service.buy("ana", intent(car, "copies-02"))), "purchased");
+  assert.equal(reasonOf(service.buy("ana", intent(car, "copies-02"))), "purchased"); // a retry is the same purchase
+  assert.equal(reasonOf(service.buy("ana", intent(car, "copies-03"))), "player_limit");
+  assert.equal(reasonOf(service.buy("ana", intent("impreza-22b-gc8", "copies-04"))), "purchased");
+  for (let i = 1; i <= 15; i++) {
+    service.credit(`p${i}`, 1000, "test", "credit-0001");
+    assert.equal(reasonOf(service.buy(`p${i}`, intent(car, "copies-01"))), i < 15 ? "purchased" : "out_of_stock");
+  }
   assert.equal(service.stockLeft(car), 0);
+  service.sell("ana", intent(car, "copies-05"));
+  assert.equal(reasonOf(service.buy("ana", intent(car, "copies-06"))), "purchased");
 });
 
 test("rate limit applies per player and clears after the window", () => {

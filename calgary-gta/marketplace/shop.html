@@ -69,6 +69,7 @@ const session = new URLSearchParams(location.hash.slice(1)).get("session");
 const REASONS = {
   insufficient_funds: "Not enough Silver.",
   out_of_stock: "Sold out.",
+  player_limit: "You already own as many of these as one player can.",
   not_available: "Not for sale yet.",
   rate_limited: "Too many trades. Wait a few seconds.",
   account_frozen: "Your account is frozen. Contact an admin.",
@@ -122,13 +123,13 @@ async function trade(kind, item) {
 function tradeRow(item) {
   const owned = account?.inventory[item.id] ?? 0;
   const forSale = item.available !== false && item.status !== "draft" && item.price !== undefined;
-  const notes = [item.ammoFor && item.name, item.stock !== undefined && `${item.stock} left`, owned && `You own ${owned}`].filter(Boolean);
+  const notes = [item.ammoFor && item.name, item.stock !== undefined && `${item.stock} left`, item.perPlayer && `${item.perPlayer} per player`, owned && `You own ${owned}`].filter(Boolean);
   const row = el("div", { className: "row" }, el("div", {},
     el("span", { className: "price", textContent: forSale ? silver(item.price) : "Not for sale yet" }),
     el("small", { textContent: notes.join(", ") })));
   if (forSale && account) {
     if (owned) row.append(button("sell", "Sell", item, busy));
-    row.append(button("buy", "Buy", item, busy || account.balance < item.price || item.stock === 0));
+    row.append(button("buy", "Buy", item, busy || account.balance < item.price || item.stock === 0 || owned >= (item.perPlayer ?? Infinity)));
   }
   return row;
 }

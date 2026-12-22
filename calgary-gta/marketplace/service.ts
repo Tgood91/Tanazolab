@@ -139,6 +139,8 @@ export class MarketplaceService {
       ? quotePurchase(balance, item, quantity, authorized)
       : quoteSale(balance, item, quantity, this.#ledger.owned(player, itemId), authorized);
     if (!quote.ok) return quote;
+    if (reason === "purchase" && typeof item.perPlayer === "number"
+      && this.#ledger.owned(player, itemId) + quantity > item.perPlayer) return fail("player_limit");
     const left = this.stockLeft(itemId);
     if (reason === "purchase" && left !== undefined && left < quantity) return fail("out_of_stock");
 

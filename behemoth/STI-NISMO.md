@@ -5,7 +5,7 @@ Twelve STI, eight NISMO. Listings: `calgary-gta/vehicles/sti-nismo.lua` / `.ts`.
 - **Factory figures** come from the sources at the bottom.
 - **Build targets, parts choices and later prices are proposals.** Nothing here is graded or equipped, and part
   numbers still have to be looked up and graded.
-- **Launch:** one listing per car, 15 copies each, at 1,000 Silver ($5) or 2,000 Silver ($10). Tanaz asked for $5 or $10; which
+- **Launch:** one listing per car, 15 copies each, one per player, at 1,000 Silver ($5) or 2,000 Silver ($10). Tanaz asked for $5 or $10; which
   car gets which is a proposal.
 - **Repricing:** change `price` in both listing files and restart the server. Owners who sell back get today's price or what
   they paid, whichever is lower.
