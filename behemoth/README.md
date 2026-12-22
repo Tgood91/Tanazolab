@@ -87,6 +87,18 @@ NISMO buckets / 5-point harnesses / aluminium cage equipped — with the
 corrections that RB26 uses a timing belt not chain, and an aluminium cage
 is not FIA-legal. Kimi 3D design brief saved.
 
+## Why "Godzilla"
+
+> The technology and performance of the R32 GT-R prompted the Australian motoring publication *Wheels* to nickname the
+> GT-R "Godzilla" in its July 1989 edition. *Wheels* then carried the name through all the generations of Skyline GT-Rs,
+> most notably the R34 GT-R, which they nicknamed "Godzilla Returns", and described as "The best handling car we have
+> ever driven". In tests conducted by automotive publications, the R34 GT-R covered a quarter of a mile (402 metres) in
+> 12.2 seconds from a standing start time and accelerated from 0–100 km/h (0–62 mph) in 4.4 seconds.
+
+From [Nissan Skyline GT-R](https://en.wikipedia.org/wiki/Nissan_Skyline_GT-R) on Wikipedia, licensed
+[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The start of the first sentence is completed from the
+article and its footnote numbers are removed.
+
 ## The garage
 Behemoth Garage (Space, live 2026-12-13): all 8 cars seeded from the build
 sheets, 149 parts with exact part numbers, three modes — Garage Game
