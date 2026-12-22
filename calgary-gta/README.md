@@ -76,6 +76,10 @@ This is a driving game at its core, tuned for a phone:
 - `marketplace/marketplace.lua` is the pure gameplay implementation; `marketplace.ts` is its TypeScript port, checked against `lua/parity-harness/golden/marketplace.json`.
 - The core pages and searches caller-supplied listings and produces whole-Silver buy/sell quotes. It does not mutate balances, inventory, or settle payments; server-side authorization and ledger updates remain authoritative.
 - Vehicles, armour, weapons, clothes, and car parts can be represented as catalog entries. Only use inventory and prices backed by existing game specs; clothes and car-part listings remain empty until their data is approved.
+- `marketplace/weapons.lua` / `weapons.ts` list the weapon cards. A card with no price stays `draft`: the shop shows it, but it cannot be bought.
+- `marketplace/service.ts` + `ledger.ts` run trades on the server: append-only HMAC ledger, idempotency keys, stock, rate limits, account freeze, daily earn cap. Run one server process per ledger file.
+- `marketplace/server.ts` serves the shop page and API. Try it with `node calgary-gta/marketplace/server.ts --demo` (Node 22.18+). The game server signs players in with `mintSession` and pays them with `service.credit`; neither is reachable over HTTP.
+- Tests: `node --test calgary-gta/marketplace/service.test.ts lua/parity-harness/test/*.test.ts`
 
 ### Weapons and armour
 
