@@ -330,7 +330,7 @@ function render() {
   $('silver').textContent = account.balance.toLocaleString('en');
   $('usdc').textContent = usdcHeld === null ? '–' : usd(usdcHeld);
   const owned = Object.entries(account.inventory);
-  $('owned').textContent = owned.length ? 'Items: ' + owned.map(([id, n]) => `${n} × ${nameOf(id)}`).join(', ') : 'No items yet. Items show here; the driving game itself is not connected yet.';
+  $('owned').textContent = owned.length ? 'Items: ' + owned.map(([id, n]) => `${n} × ${nameOf(id)}`).join(', ') : 'No items yet. Items you buy show here.';
   $('cashOn').hidden = !info.cashOuts; $('cashOff').hidden = info.cashOuts;
 
   const sale = info.items.filter((i) => i.listing.active);
@@ -365,7 +365,7 @@ function render() {
 
 $('agree').onchange = render;
 $('connect').onclick = connect;
-$('check').onclick = act(async () => { if (!await collect()) log('Nothing new to deliver.'); });
+$('check').onclick = act(async () => { if (!await collect()) log(Object.keys(account?.inventory ?? {}).length ? 'Everything you bought has already arrived. It is listed under Items.' : 'Nothing to deliver: this wallet has not bought anything yet.'); });
 $('cashout').onclick = cashOut;
 $('grant').onclick = act(async () => {
   const before = account.balance;

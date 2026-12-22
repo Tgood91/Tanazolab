@@ -2,7 +2,7 @@
 //   Demo:  node calgary-gta/marketplace/server.ts --demo
 //   Real:  MARKETPLACE_SECRET=... MARKETPLACE_LEDGER=/path/ledger.jsonl node calgary-gta/marketplace/server.ts
 //   Testnet market page at /testnet (Base Sepolia; run `npm ci` here first): also set MARKET_CONTRACT and
-//   MARKET_RPC_URL.
+//   MARKET_RPC_URL. GAME_ORIGIN (e.g. https://game.example) lets the game at that address sign wallets in too.
 //   Cash-outs (Base Sepolia; run `npm ci` here first): also set CASHOUT_CONTRACT, CASHOUT_RPC_URL and
 //   CASHOUT_SIGNER_KEY_FILE.
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
@@ -25,7 +25,13 @@ const MAX_LOGIN_BODY = 32_768; // smart-contract wallets send long signatures
 /** Test Silver a wallet can take once, so there is something to cash out. 400 Silver = $2 of testnet USDC. */
 export const TESTNET_SILVER = 400;
 
-export type TestnetMarket = { chain: MarketChain; login: WalletLogin; purchases: PurchaseDelivery };
+export type TestnetMarket = {
+  chain: MarketChain; login: WalletLogin; purchases: PurchaseDelivery;
+  /** The one other site allowed to sign wallets in and collect their items. */
+  gameOrigin?: string;
+};
+/** All the game may call. Trading and cash-outs stay on this site. */
+const GAME_ROUTES = new Set(["/api/wallet/challenge", "/api/wallet/login", "/api/deliver"]);
 
 function sessionMac(secret: string, body: string): Buffer {
   return createHmac("sha256", secret).update(`session:${body}`).digest();
@@ -82,7 +88,18 @@ export function createMarketplaceServer(service: MarketplaceService, secret: str
 
   /** The testnet page and its API. Returns false if the route is not one of them. */
   async function handleTestnet(market: TestnetMarket, route: string, req: IncomingMessage, res: ServerResponse): Promise<boolean> {
-    const { chain, login, purchases } = market;
+    const { chain, login, purchases, gameOrigin } = market;
+    const [method, path] = route.split(" ");
+    const fromGame = gameOrigin !== undefined && req.headers.origin === gameOrigin && GAME_ROUTES.has(path);
+    if (fromGame) {
+      res.setHeader("access-control-allow-origin", gameOrigin);
+      res.setHeader("vary", "origin");
+      if (method === "OPTIONS") {
+        res.writeHead(204, { "access-control-allow-methods": "POST", "access-control-allow-headers": "authorization, content-type", "access-control-max-age": "600" });
+        res.end();
+        return true;
+      }
+    }
     if (route === "GET /testnet") {
       const page = await readFile(new URL("./testnet.html", import.meta.url));
       res.writeHead(200, {
@@ -106,7 +123,8 @@ export function createMarketplaceServer(service: MarketplaceService, secret: str
       return true;
     }
     if (route === "POST /api/wallet/challenge" || route === "POST /api/wallet/login") {
-      const origin = `${req.headers["x-forwarded-proto"] === "https" ? "https" : "http"}://${req.headers.host}`;
+      // The message names the site the player is looking at, so their wallet can warn about any other.
+      const origin = fromGame ? gameOrigin : `${req.headers["x-forwarded-proto"] === "https" ? "https" : "http"}://${req.headers.host}`;
       const body = await readIntent(req, MAX_LOGIN_BODY);
       if (route === "POST /api/wallet/challenge") {
         const challenge = login.challenge(body?.wallet, origin);
@@ -239,11 +257,15 @@ if (import.meta.main) {
     setInterval(settle, 60_000);
   }
 
-  const { MARKET_CONTRACT: market, MARKET_RPC_URL: marketRpc } = process.env;
+  const { MARKET_CONTRACT: market, MARKET_RPC_URL: marketRpc, GAME_ORIGIN: gameOrigin } = process.env;
   let testnet: TestnetMarket | undefined;
   if (!demo && (market || marketRpc)) {
     if (!market || !marketRpc) {
       console.error("The testnet market needs MARKET_CONTRACT and MARKET_RPC_URL together.");
+      process.exit(1);
+    }
+    if (gameOrigin && (!URL.canParse(gameOrigin) || new URL(gameOrigin).origin !== gameOrigin)) {
+      console.error("GAME_ORIGIN must be a bare origin, for example https://game.example with no slash at the end.");
       process.exit(1);
     }
     const [{ connectMarketChain }, { PurchaseDelivery }, { WalletLogin }] =
@@ -253,7 +275,7 @@ if (import.meta.main) {
       console.error("CASHOUT_CONTRACT must be the escrow that MARKET_CONTRACT pays into.");
       process.exit(1);
     }
-    testnet = { chain, login: new WalletLogin(chain), purchases: new PurchaseDelivery({ ledger, chain, catalog: listings }) };
+    testnet = { chain, login: new WalletLogin(chain), purchases: new PurchaseDelivery({ ledger, chain, catalog: listings }), gameOrigin: gameOrigin || undefined };
   }
   const port = Number(process.env.PORT ?? 4030);
   createMarketplaceServer(service, secret, cashOuts, testnet).listen(port, process.env.HOST ?? "127.0.0.1", () => {
