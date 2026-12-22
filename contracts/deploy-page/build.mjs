@@ -22,7 +22,14 @@ function build(file, contracts, selectors) {
 
 build("./index.html", ["SilverPricer", "SilverEscrow", "CalgaryMarketplace"], {
   setRevenueDepositor: selector("SilverEscrow", "setRevenueDepositor(address)"),
+  setPaused: selector("SilverEscrow", "setPaused(bool)"),
 });
+// The mainnet page is the same page with one switch flipped, so the two cannot drift apart.
+const main = new URL("./mainnet.html", import.meta.url);
+const flipped = readFileSync(new URL("./index.html", import.meta.url), "utf8").replace("const MAINNET = false;", "const MAINNET = true;");
+if (process.argv.includes("--check")) {
+  if (readFileSync(main, "utf8") !== flipped) throw new Error("mainnet.html is out of date: run node deploy-page/build.mjs");
+} else writeFileSync(main, flipped);
 build("./catalog.html", ["ProductCatalog"], {
   owner: selector("CalgaryMarketplace", "owner()"),
   completeOwnershipHandover: selector("CalgaryMarketplace", "completeOwnershipHandover(address)"),

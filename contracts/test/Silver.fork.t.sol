@@ -7,12 +7,18 @@ import {SilverPricer} from "../src/SilverPricer.sol";
 import {ICircleUSDC} from "./SilverCashOut.fork.t.sol";
 import {vm} from "./Vm.sol";
 
-/// @dev Real Circle USDC on a Base Sepolia fork. Skipped unless BASE_SEPOLIA_RPC_URL is set.
+/// @dev Real Circle USDC on forks of Base Sepolia and Base. Each is skipped unless its RPC URL is set.
 contract SilverForkTest {
-    ICircleUSDC constant USDC = ICircleUSDC(0x036CbD53842c5426634e7929541eC2318f3dCF7e);
-
     function test_BuyThenCashOutWithRealUsdc() public {
-        string memory rpc = vm.envOr("BASE_SEPOLIA_RPC_URL", "");
+        _buyThenCashOut("BASE_SEPOLIA_RPC_URL", ICircleUSDC(0x036CbD53842c5426634e7929541eC2318f3dCF7e));
+    }
+
+    function test_BuyThenCashOutWithRealMainnetUsdc() public {
+        _buyThenCashOut("BASE_RPC_URL", ICircleUSDC(0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913));
+    }
+
+    function _buyThenCashOut(string memory rpcName, ICircleUSDC USDC) internal {
+        string memory rpc = vm.envOr(rpcName, "");
         if (bytes(rpc).length == 0) {
             vm.skip(true);
             return;

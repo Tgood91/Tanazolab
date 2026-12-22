@@ -1,6 +1,6 @@
 # contracts
 
-Three contracts to deploy, all unaudited and Base Sepolia only: `SilverPricer`, `SilverEscrow`, `CalgaryMarketplace`.
+Three contracts to deploy, all unaudited. Live on Base Sepolia, not on mainnet: `SilverPricer`, `SilverEscrow`, `CalgaryMarketplace`.
 Solidity 0.8.26, 1,111 optimizer runs, Solady 0.1.27, GPL-3.0-or-later. `SilverCashOut` below is the earlier, simpler
 cash-out contract. Deploy one or the other, not both.
 
@@ -44,6 +44,21 @@ loads no outside scripts. After changing a contract, run `forge build && node de
 
 Afterwards send testnet USDC to the escrow for the reserve, and add items with `setListings`. Nothing is for sale until then.
 
+### Deploy to Base mainnet
+
+Unaudited: deploy empty and keep USDC out until an outside audit is done. `deploy-page/mainnet.html` is generated from
+`index.html` by `build.mjs`, so both run the same code. It uses Circle's mainnet USDC
+(`0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913`) and asks for five transactions. The fifth pauses cash-outs. By default the
+signer is an address nobody controls, so no claim can be signed.
+
+Before opening it to players:
+
+1. On Base Sepolia, buy an item and cash out Silver with the real game server.
+2. Get an outside audit, and legal advice on paying players USDC for in-game Silver.
+3. Create a signer key on the game server that is used for nothing else, then call `setSigner`.
+4. Move ownership to a multisig (`requestOwnershipHandover`, then `completeOwnershipHandover`).
+5. Set a low `setGlobalDailyCap`, fund a small reserve, add listings, then call `setPaused(false)`.
+
 ### Add-only products: `ProductCatalog`
 
 Unaudited and not deployed yet. `ProductCatalog` takes over ownership of `CalgaryMarketplace`, so products can be added but
@@ -69,7 +84,7 @@ changing the revenue depositor.
 
 ### Test
 
-`forge test` runs every fuzz test 50,000 times. For a quick pass: `FOUNDRY_FUZZ_RUNS=500 forge test`.
+`forge test` runs every fuzz test 50,000 times. Set `BASE_RPC_URL` to also test against real mainnet USDC on a fork. For a quick pass: `FOUNDRY_FUZZ_RUNS=500 forge test`.
 
 ## SilverCashOut (earlier version, unaudited, Base Sepolia only)
 
