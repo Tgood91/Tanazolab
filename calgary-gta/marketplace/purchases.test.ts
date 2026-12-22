@@ -141,6 +141,40 @@ test("HTTP: sign in, take delivery, test Silver once, cash-out wallet linked", a
   assert.equal(ledger.balance(signedIn.player), TESTNET_SILVER);
 });
 
+test("HTTP: only the game's address may sign in from another site, and only to collect items", async (t) => {
+  const ledger = new Ledger({ secret });
+  const chain = fakeChain({ gun: 1 });
+  const game = "https://game.example";
+  const server = createMarketplaceServer(new MarketplaceService({ catalog, ledger }), secret, undefined,
+    { chain, login: new WalletLogin(chain), purchases: new PurchaseDelivery({ ledger, chain, catalog }), gameOrigin: game });
+  await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
+  t.after(() => server.close());
+  const base = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
+  const call = async (path: string, origin: string, body?: unknown, token?: string) => {
+    const res = await fetch(base + path, { method: body ? "POST" : "OPTIONS", body: body && JSON.stringify(body), headers: { origin, ...(token ? { authorization: `Bearer ${token}` } : {}) } });
+    return { status: res.status, allowed: res.headers.get("access-control-allow-origin"), body: body ? await res.json() as any : undefined };
+  };
+  const preflight = await call("/api/deliver", game);
+  assert.deepEqual([preflight.status, preflight.allowed], [204, game]);
+  for (const [path, origin] of [["/api/deliver", "https://evil.example"], ["/api/deliver", "null"], ["/api/buy", game], ["/api/sell", game], ["/api/cashout", game], ["/api/account", game], ["/api/testnet/silver", game]]) {
+    const refused = await call(path, origin);
+    assert.deepEqual([refused.status, refused.allowed], [404, null], `${path} from ${origin}`);
+  }
+
+  const account = privateKeyToAccount(generatePrivateKey());
+  const start = async (origin: string) => (await call("/api/wallet/challenge", origin, { wallet: account.address })).body;
+  const good = await start(game);
+  assert.match(good.message, /^game\.example wants you to sign in/);
+  const signedIn = await call("/api/wallet/login", game, { nonce: good.nonce, signature: await account.signMessage(good) });
+  assert.equal(signedIn.allowed, game);
+  const items = await call("/api/deliver", game, {}, signedIn.body.session);
+  assert.deepEqual([items.allowed, items.body.inventory], [game, { gun: 1 }]);
+  // A message signed for the game is no use anywhere else, and another site is never named in one.
+  const moved = await start(game);
+  assert.equal((await call("/api/wallet/login", "https://evil.example", { nonce: moved.nonce, signature: await account.signMessage(moved) })).status, 401);
+  assert.match((await start("https://evil.example")).message, /^127\.0\.0\.1/);
+});
+
 test("HTTP: without the testnet market none of its routes exist", async (t) => {
   const ledger = new Ledger({ secret });
   const server = createMarketplaceServer(new MarketplaceService({ catalog, ledger }), secret);
