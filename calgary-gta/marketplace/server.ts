@@ -1,9 +1,13 @@
-// server.ts — HTTP API and shop page for the marketplace. No dependencies; Node 22.18+.
+// server.ts — HTTP API and shop page for the marketplace. Node 22.18+.
 //   Demo:  node calgary-gta/marketplace/server.ts --demo
 //   Real:  MARKETPLACE_SECRET=... MARKETPLACE_LEDGER=/path/ledger.jsonl node calgary-gta/marketplace/server.ts
+//   Cash-outs (Base Sepolia; run `npm ci` here first): also set CASHOUT_CONTRACT, CASHOUT_RPC_URL and
+//   CASHOUT_SIGNER_KEY_FILE.
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
+import { CashOutService, type CashOutIntent } from "./cashout.ts";
 import { Ledger } from "./ledger.ts";
 import { MarketplaceService, type TradeIntent } from "./service.ts";
 import { weaponListings } from "./weapons.ts";
@@ -36,7 +40,7 @@ function send(res: ServerResponse, status: number, body: unknown): void {
   res.end(JSON.stringify(body));
 }
 
-async function readIntent(req: IncomingMessage): Promise<TradeIntent | undefined> {
+async function readIntent(req: IncomingMessage): Promise<Record<string, unknown> | undefined> {
   const chunks: Buffer[] = [];
   let size = 0;
   for await (const chunk of req) {
@@ -52,7 +56,7 @@ async function readIntent(req: IncomingMessage): Promise<TradeIntent | undefined
   }
 }
 
-export function createMarketplaceServer(service: MarketplaceService, secret: string) {
+export function createMarketplaceServer(service: MarketplaceService, secret: string, cashOuts?: CashOutService) {
   const images = new Set(weaponListings.flatMap((item) => (item.image ? [item.image] : [])));
 
   async function handle(req: IncomingMessage, res: ServerResponse): Promise<void> {
@@ -90,15 +94,23 @@ export function createMarketplaceServer(service: MarketplaceService, secret: str
     }
 
     const isTrade = route === "POST /api/buy" || route === "POST /api/sell";
-    if (!isTrade && route !== "GET /api/account") return send(res, 404, { ok: false, reason: "not_found" });
+    const isCashOut = cashOuts !== undefined && url.pathname === "/api/cashout" && /^(GET|POST) /.test(route);
+    if (!isTrade && !isCashOut && route !== "GET /api/account") return send(res, 404, { ok: false, reason: "not_found" });
     const token = /^Bearer (\S+)$/.exec(req.headers.authorization ?? "")?.[1];
     const player = token && readSession(secret, token);
     if (!player) return send(res, 401, { ok: false, reason: "unauthorized" });
-    if (!isTrade) return send(res, 200, { ok: true, ...service.account(player) });
+    if (isCashOut && req.method === "GET") {
+      return send(res, 200, { ok: true, cashOuts: await cashOuts.open(player) });
+    }
+    if (!isTrade && !isCashOut) return send(res, 200, { ok: true, ...service.account(player) });
 
     const intent = await readIntent(req);
     if (!intent) return send(res, 400, { ok: false, reason: "invalid_body" });
-    const result = url.pathname === "/api/buy" ? service.buy(player, intent) : service.sell(player, intent);
+    if (isCashOut) {
+      const outcome = await cashOuts.request(player, intent as CashOutIntent);
+      return send(res, outcome.ok ? 200 : 409, outcome);
+    }
+    const result = url.pathname === "/api/buy" ? service.buy(player, intent as TradeIntent) : service.sell(player, intent as TradeIntent);
     send(res, result.ok ? 200 : result.reason === "rate_limited" ? 429 : 409, result);
   }
 
@@ -119,9 +131,28 @@ if (import.meta.main) {
     console.error("Set MARKETPLACE_SECRET (32+ characters) and MARKETPLACE_LEDGER, or pass --demo.");
     process.exit(1);
   }
-  const service = new MarketplaceService({ catalog: weaponListings, ledger: new Ledger({ secret, file }) });
+  const ledger = new Ledger({ secret, file });
+  const service = new MarketplaceService({ catalog: weaponListings, ledger });
+
+  const { CASHOUT_CONTRACT: contract, CASHOUT_RPC_URL: rpcUrl, CASHOUT_SIGNER_KEY_FILE: keyFile } = process.env;
+  let cashOuts: CashOutService | undefined;
+  if (!demo && (contract || rpcUrl || keyFile)) {
+    if (!contract || !rpcUrl || !keyFile) {
+      console.error("Cash-outs need CASHOUT_CONTRACT, CASHOUT_RPC_URL and CASHOUT_SIGNER_KEY_FILE together.");
+      process.exit(1);
+    }
+    const { connectCashOutChain } = await import("./chain.ts");
+    const chain = await connectCashOutChain({ contract, rpcUrl, privateKey: readFileSync(keyFile, "utf8").trim() });
+    cashOuts = new CashOutService({ ledger, chain });
+    const settle = () => cashOuts!.settle().then(
+      ({ failed }) => failed && console.error(`${failed} cash-outs could not be checked; retrying`),
+      (error) => console.error("cash-out settlement failed; retrying", error),
+    );
+    void settle();
+    setInterval(settle, 60_000);
+  }
   const port = Number(process.env.PORT ?? 4030);
-  createMarketplaceServer(service, secret).listen(port, process.env.HOST ?? "127.0.0.1", () => {
+  createMarketplaceServer(service, secret, cashOuts).listen(port, process.env.HOST ?? "127.0.0.1", () => {
     console.log(`marketplace on http://localhost:${port}`);
     if (demo) {
       service.credit("demo", 20000, "demo wallet", "demo-wallet");

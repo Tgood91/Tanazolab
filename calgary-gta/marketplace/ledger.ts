@@ -7,7 +7,19 @@ import {
   closeSync, existsSync, fsyncSync, openSync, readFileSync, truncateSync, writeSync,
 } from "node:fs";
 
-export type LedgerReason = "credit" | "purchase" | "sale" | "freeze" | "unfreeze";
+export type LedgerReason =
+  | "credit" | "purchase" | "sale" | "freeze" | "unfreeze"
+  | "wallet" // memo holds the linked address
+  | "cashout" | "cashout_paid" | "cashout_refund";
+
+/** Everything needed to rebuild a signed SilverClaim. The amount is the entry's deltaSilver. */
+export type CashOutTerms = {
+  wallet: string;
+  claimNonce: string; // uint256, decimal
+  expiry: number; // unix seconds
+  chainId: number;
+  contract: string;
+};
 
 export type LedgerInput = {
   player: string;
@@ -17,6 +29,9 @@ export type LedgerInput = {
   itemId?: string;
   deltaItems?: number;
   memo?: string;
+  cashOut?: CashOutTerms;
+  /** For cashout_paid and cashout_refund: the nonce of the cashout entry being closed. */
+  closes?: number;
 };
 
 export type LedgerEntry = LedgerInput & { nonce: number; timestamp: number; hmac: string };
@@ -26,8 +41,10 @@ type Account = {
   balance: number;
   items: Map<string, number>;
   frozen: boolean;
+  wallet: string | undefined;
   records: Map<string, Recorded>;
   earned: Map<string, number>;
+  cashedOut: Map<string, number>;
 };
 
 const GENESIS = "genesis";
@@ -42,6 +59,8 @@ export class Ledger {
   #nonce = 0;
   #accounts = new Map<string, Account>();
   #netSold = new Map<string, number>();
+  #openCashOuts = new Map<number, LedgerEntry>();
+  #cashedOut = new Map<string, number>();
 
   /** Omit `file` for an in-memory ledger (tests, demo). */
   constructor(options: { secret: string; file?: string; now?: () => number }) {
@@ -60,6 +79,14 @@ export class Ledger {
   netSold(itemId: string): number { return this.#netSold.get(itemId) ?? 0; }
   find(player: string, key: string): Recorded | undefined { return this.#accounts.get(player)?.records.get(key); }
   earnedToday(player: string): number { return this.#accounts.get(player)?.earned.get(utcDay(this.#now())) ?? 0; }
+  wallet(player: string): string | undefined { return this.#accounts.get(player)?.wallet; }
+  /** Cash-outs that are neither confirmed paid nor refunded. */
+  openCashOuts(): LedgerEntry[] { return [...this.#openCashOuts.values()]; }
+  /** Silver sent to cash-out today (UTC), less refunds, for one player or for everyone. */
+  cashedOutToday(player?: string): number {
+    const days = player === undefined ? this.#cashedOut : this.#accounts.get(player)?.cashedOut;
+    return days?.get(utcDay(this.#now())) ?? 0;
+  }
 
   inventory(player: string): Record<string, number> {
     const items = this.#accounts.get(player)?.items ?? new Map<string, number>();
@@ -96,6 +123,8 @@ export class Ledger {
     const payload = JSON.stringify([
       this.#lastHmac, e.nonce, e.timestamp, e.player, e.deltaSilver, e.reason, e.idempotencyKey,
       e.itemId ?? null, e.deltaItems ?? null, e.memo ?? null,
+      ...(e.cashOut ? [e.cashOut.wallet, e.cashOut.claimNonce, e.cashOut.expiry, e.cashOut.chainId, e.cashOut.contract] : []),
+      ...(e.closes === undefined ? [] : [e.closes]),
     ]);
     return createHmac("sha256", this.#secret).update(`ledger:${payload}`).digest("hex");
   }
@@ -105,6 +134,16 @@ export class Ledger {
     const balance = this.balance(input.player) + input.deltaSilver;
     if (!Number.isSafeInteger(input.deltaSilver) || !Number.isSafeInteger(balance) || balance < 0) {
       throw new Error("ledger entry would leave an invalid balance");
+    }
+    if ((input.reason === "cashout") !== (input.cashOut !== undefined && input.deltaSilver < 0)) {
+      throw new Error("cash-out entry without terms or amount");
+    }
+    if (input.reason === "cashout_paid" || input.reason === "cashout_refund") {
+      const open = this.#openCashOuts.get(input.closes ?? -1);
+      const expected = input.reason === "cashout_refund" && open ? -open.deltaSilver : 0;
+      if (!open || open.player !== input.player || input.deltaSilver !== expected) {
+        throw new Error("entry does not match an open cash-out");
+      }
     }
     const deltaItems = input.deltaItems ?? 0;
     const owned = this.owned(input.player, input.itemId ?? "") + deltaItems;
@@ -116,7 +155,7 @@ export class Ledger {
   #apply(entry: LedgerEntry): Recorded {
     let account = this.#accounts.get(entry.player);
     if (!account) {
-      account = { balance: 0, items: new Map(), frozen: false, records: new Map(), earned: new Map() };
+      account = { balance: 0, items: new Map(), frozen: false, wallet: undefined, records: new Map(), earned: new Map(), cashedOut: new Map() };
       this.#accounts.set(entry.player, account);
     }
     account.balance += entry.deltaSilver;
@@ -133,11 +172,26 @@ export class Ledger {
     }
     if (entry.reason === "freeze") account.frozen = true;
     if (entry.reason === "unfreeze") account.frozen = false;
+    if (entry.reason === "wallet") account.wallet = entry.memo;
+    if (entry.reason === "cashout") {
+      this.#openCashOuts.set(entry.nonce, entry);
+      this.#countCashOut(account, entry, -entry.deltaSilver);
+    }
+    if (entry.closes !== undefined) {
+      const closed = this.#openCashOuts.get(entry.closes)!;
+      this.#openCashOuts.delete(entry.closes);
+      if (entry.reason === "cashout_refund") this.#countCashOut(account, closed, closed.deltaSilver);
+    }
     const recorded = { entry, balanceAfter: account.balance, ownedAfter };
     account.records.set(entry.idempotencyKey, recorded);
     this.#nonce = entry.nonce;
     this.#lastHmac = entry.hmac;
     return recorded;
+  }
+
+  #countCashOut(account: Account, cashOut: LedgerEntry, silver: number): void {
+    const day = utcDay(cashOut.timestamp);
+    for (const days of [account.cashedOut, this.#cashedOut]) days.set(day, (days.get(day) ?? 0) + silver);
   }
 
   #load(file: string): void {

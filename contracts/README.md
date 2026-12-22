@@ -35,7 +35,9 @@ DEPLOYER=<addr> OWNER=<addr> SIGNER=<addr> \
 
 The script refuses every other chain. Afterwards, send testnet USDC (`0x036CbD53842c5426634e7929541eC2318f3dCF7e`) to the contract.
 
-### Rules for the server (not built yet)
+### Rules for the server
+
+Built in `calgary-gta/marketplace/cashout.ts`:
 
 1. Take the Silver off the ledger **before** signing, in one entry that records the nonce.
 2. Never reuse a nonce for the same player.

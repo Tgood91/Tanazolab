@@ -79,7 +79,9 @@ This is a driving game at its core, tuned for a phone:
 - `marketplace/weapons.lua` / `weapons.ts` list the weapon cards. A card with no price stays `draft`: the shop shows it, but it cannot be bought.
 - `marketplace/service.ts` + `ledger.ts` run trades on the server: append-only HMAC ledger, idempotency keys, stock, rate limits, account freeze, daily earn cap. Run one server process per ledger file.
 - `marketplace/server.ts` serves the shop page and API. Try it with `node calgary-gta/marketplace/server.ts --demo` (Node 22.18+). The game server signs players in with `mintSession` and pays them with `service.credit`; neither is reachable over HTTP.
-- Tests: `node --test calgary-gta/marketplace/service.test.ts lua/parity-harness/test/*.test.ts`
+- `marketplace/cashout.ts` + `chain.ts` turn Silver into signed claims for `contracts/src/SilverCashOut.sol` (Base Sepolia only). `POST /api/cashout` takes Silver off the ledger and returns a signed claim; `GET /api/cashout` lists open ones. Someone still has to submit the claim to the contract, either the player's wallet or a relayer. Every minute the server marks redeemed claims paid and refunds expired ones, using finalized blocks only.
+- The game server sets the payout address with `cashOuts.linkWallet` after the player proves they own the wallet. Freezing a player stops new signatures but not a claim already handed out (valid for up to an hour); for that, pause the contract.
+- Tests: `cd calgary-gta/marketplace && npm ci && npm test`, plus `node --test lua/parity-harness/test/*.test.ts`. `chain.test.ts` explains how to run against a local chain.
 
 ### Weapons and armour
 
