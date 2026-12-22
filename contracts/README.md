@@ -1,6 +1,6 @@
 # contracts
 
-Three contracts to deploy, all unaudited. Live on Base Sepolia, not on mainnet: `SilverPricer`, `SilverEscrow`, `CalgaryMarketplace`.
+Three contracts, all unaudited. Live on Base Sepolia, and on Base mainnet with cash-outs paused: `SilverPricer`, `SilverEscrow`, `CalgaryMarketplace`.
 Solidity 0.8.26, 1,111 optimizer runs, Solady 0.1.27, GPL-3.0-or-later. `SilverCashOut` below is the earlier, simpler
 cash-out contract. Deploy one or the other, not both.
 
@@ -27,6 +27,18 @@ Deployed 2026-12-22. Source verified on Blockscout and Sourcify.
 | `SilverPricer` | [`0x2d06d3E421f987D55739c0F16Ace49ce61D4D43e`](https://base-sepolia.blockscout.com/address/0x2d06d3E421f987D55739c0F16Ace49ce61D4D43e?tab=contract) |
 | `SilverEscrow` | [`0x77Ddf76EBC946Ac570701FcE04d73caD463afa3c`](https://base-sepolia.blockscout.com/address/0x77Ddf76EBC946Ac570701FcE04d73caD463afa3c?tab=contract) |
 | `CalgaryMarketplace` | [`0x878F4561D3a49544E42e5216Dc6376d3c19D9398`](https://base-sepolia.blockscout.com/address/0x878F4561D3a49544E42e5216Dc6376d3c19D9398?tab=contract) |
+
+### Live on Base mainnet
+
+Deployed 2026-12-22. Unaudited, empty, cash-outs paused and nothing listed. Source is an exact match on Sourcify. Do not
+send USDC to these until the checklist under "Deploy to Base mainnet" is done. The signer set at deployment is an everyday
+wallet, so replace it with `setSigner` before unpausing.
+
+| Contract | Address |
+|---|---|
+| `SilverPricer` | [`0x160fD2fB0ea5E8a16d0FD395b7D520B2fcC26D6f`](https://repo.sourcify.dev/8453/0x160fD2fB0ea5E8a16d0FD395b7D520B2fcC26D6f) |
+| `SilverEscrow` | [`0xe24ADB72fA03ba54F1df0a70eC4153A45afcE9ba`](https://repo.sourcify.dev/8453/0xe24ADB72fA03ba54F1df0a70eC4153A45afcE9ba) |
+| `CalgaryMarketplace` | [`0x1509505dB2D72225Abb8b747a4D5eA01fB4C2331`](https://repo.sourcify.dev/8453/0x1509505dB2D72225Abb8b747a4D5eA01fB4C2331) |
 
 ### Deploy to Base Sepolia
 
