@@ -44,6 +44,29 @@ loads no outside scripts. After changing a contract, run `forge build && node de
 
 Afterwards send testnet USDC to the escrow for the reserve, and add items with `setListings`. Nothing is for sale until then.
 
+### Add-only products: `ProductCatalog`
+
+Unaudited and not deployed yet. `ProductCatalog` takes over ownership of `CalgaryMarketplace`, so products can be added but
+never removed.
+
+| The owner can | Nobody can |
+|---|---|
+| Add new products | Remove, hide or overwrite a product |
+| Add stock | Take stock away |
+| Change a price, up to the ceiling set when the product was added | Go above that ceiling |
+| Pause the whole store in an emergency | Change a product's per-player limit |
+
+It is not upgradeable, because an upgrade could bring removal back. The handover is permanent, and so is every product id,
+ceiling and player limit, so check them before adding. A sold-out product stays listed and can be restocked. Anything listed
+before the handover stays as it was and cannot be changed. The escrow is separate: its owner could still stop sales by
+changing the revenue depositor.
+
+1. Deploy it from the marketplace owner's wallet with `deploy-page/catalog.html`, or simulate with
+   `DEPLOYER=<addr> forge script script/DeployProductCatalog.s.sol:DeployProductCatalog --rpc-url https://sepolia.base.org`.
+2. Verify the source and check the address.
+3. Within 48 hours, the marketplace owner calls `completeOwnershipHandover(catalog)` on the marketplace (step 2 on the page).
+   If the time runs out, call `requestMarketplace()` on the catalog and try again.
+
 ### Test
 
 `forge test` runs every fuzz test 50,000 times. For a quick pass: `FOUNDRY_FUZZ_RUNS=500 forge test`.

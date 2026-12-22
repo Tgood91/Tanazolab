@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deploy the product catalog · Base Sepolia</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0 auto; max-width: 560px; padding: 20px 16px 40px; background: #12151b; color: #f4f6f8; font: 16px/1.5 system-ui, sans-serif; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  p { color: #a9b3c3; margin: 0 0 14px; }
+  .net { color: #f2b705; font-weight: 600; }
+  label { display: block; margin: 16px 0 6px; font-weight: 600; }
+  input[type=text] { width: 100%; padding: 12px; border: 1px solid #3f4a5c; border-radius: 8px; background: #1a1f28; color: inherit; font: 14px ui-monospace, monospace; }
+  .later { display: flex; gap: 10px; align-items: center; font-weight: 400; min-height: 44px; }
+  .later input { width: 20px; height: 20px; }
+  button { width: 100%; min-height: 48px; margin: 8px 0; border: 0; border-radius: 8px; background: #2a9df4; color: #08111b; font: 700 16px system-ui; }
+  button:disabled { opacity: .4; }
+  button:focus-visible, input:focus-visible { outline: 3px solid #f2b705; outline-offset: 2px; }
+  ol { list-style: none; padding: 0; margin: 14px 0; }
+  li { padding: 10px 12px; margin: 6px 0; border: 1px solid #333c4b; border-radius: 8px; }
+  li.done { border-color: #1eb980; }
+  li a, li code, #who { font: 13px ui-monospace, monospace; color: #7cc4ff; word-break: break-all; }
+  #log { min-height: 24px; white-space: pre-wrap; word-break: break-word; }
+  #log.bad { color: #ff9d80; }
+</style>
+</head>
+<body>
+<h1>Deploy the product catalog</h1>
+<p class="net">Base Sepolia testnet only. Unaudited.</p>
+<p>Open this page in your wallet app's browser, with the account that owns the marketplace. This page never asks for a key or seed phrase.</p>
+
+<button id="connect">Connect wallet</button>
+<div id="who"></div>
+
+<ol id="steps"></ol>
+<button id="deploy" disabled>Deploy the catalog</button>
+<label class="later"><input type="checkbox" id="sure"> I understand step 2 is permanent. After it, nobody can remove a product from this marketplace, including me.</label>
+<button id="handover" disabled>Hand over the marketplace</button>
+<button id="copy" hidden>Copy address</button>
+<div id="log" role="status"></div>
+
+<script>
+/*BYTECODE*/const CODE = {"ProductCatalog":"0x60a060405234801561000f575f80fd5b5060405161130038038061130083398101604081905261002e916100d3565b6001600160a01b03811660805261004433610098565b806001600160a01b031663256929626040518163ffffffff1660e01b81526004015f604051808303815f87803b15801561007c575f80fd5b505af115801561008e573d5f803e3d5ffd5b5050505050610100565b6001600160a01b0316638b78c6d819819055805f7f8be0079c531659141344cd1fd0a4f28419497f9722a3daafe3b4186f6b6457e08180a350565b5f602082840312156100e3575f80fd5b81516001600160a01b03811681146100f9575f80fd5b9392505050565b6080516111be6101425f395f81816101d901528181610391015281816106cd015281816107730152818161085d01528181610bab0152610d0701526111be5ff3fe6080604052600436106100d9575f3560e01c80638da5cb5b1161007c578063ebe6928b11610057578063ebe6928b1461021a578063f04e283e14610239578063f2fde38b1461024c578063fee81cf41461025f575f80fd5b80638da5cb5b1461019c578063abc8c7af146101c8578063df6d7a6d146101fb575f80fd5b806354d1f13d116100b757806354d1f13d146101255780635d74dcad1461012d57806366cfac4314610141578063715018a614610194575f80fd5b806314b28ff5146100dd57806316c38b3c146100fe578063256929621461011d575b5f80fd5b3480156100e8575f80fd5b506100fc6100f7366004610df6565b61029e565b005b348015610109575f80fd5b506100fc610118366004610e9e565b61073b565b6100fc6107d5565b6100fc610822565b348015610138575f80fd5b506100fc61085b565b34801561014c575f80fd5b5061017661015b366004610ec0565b5f6020819052908152604090205467ffffffffffffffff1681565b60405167ffffffffffffffff90911681526020015b60405180910390f35b6100fc6108cb565b3480156101a7575f80fd5b50638b78c6d819545b6040516001600160a01b03909116815260200161018b565b3480156101d3575f80fd5b506101b07f000000000000000000000000000000000000000000000000000000000000000081565b348015610206575f80fd5b506100fc610215366004610eec565b6108fd565b348015610225575f80fd5b506100fc610234366004610f2b565b6109d4565b6100fc610247366004610f4e565b610a7b565b6100fc61025a366004610f4e565b610ab8565b34801561026a575f80fd5b50610290610279366004610f4e565b63389a75e1600c9081525f91909152602090205490565b60405190815260200161018b565b6102a6610aea565b828181146102e0576040517fff633a3800000000000000000000000000000000000000000000000000000000815260040160405180910390fd5b5f8167ffffffffffffffff8111156102fa576102fa610f74565b60405190808252806020026020018201604052801561034a57816020015b604080516080810182525f8082526020808301829052928201819052606082015282525f199092019101816103185790505b5090505f5b828110156106b5575f87878381811061036a5761036a610f88565b9050602002013590503686868481811061038657610386610f88565b90506080020190505f7f00000000000000000000000000000000000000000000000000000000000000006001600160a01b031663c18b8db4846040518263ffffffff1660e01b81526004016103dd91815260200190565b608060405180830381865afa1580156103f8573d5f803e3d5ffd5b505050506040513d601f19601f8201168201806040525081019061041c9190610f9c565b5050505f8481526020819052604090205490915067ffffffffffffffff16151580610450575067ffffffffffffffff811615155b1561048f576040517f54461f64000000000000000000000000000000000000000000000000000000008152600481018490526024015b60405180910390fd5b61049c6020830183610ff8565b67ffffffffffffffff165f036104c557604051634dfba02360e01b815260040160405180910390fd5b6104d56040830160208401610ff8565b67ffffffffffffffff166104ec6020840184610ff8565b67ffffffffffffffff1611156105155760405163b8ed8e7760e01b815260040160405180910390fd5b6105256060830160408401611013565b63ffffffff165f0361054a576040516312dc788960e11b815260040160405180910390fd5b61055a6040830160208401610ff8565b5f8481526020818152604091829020805467ffffffffffffffff191667ffffffffffffffff94909416939093179092558051608081019091529081906105a290850185610ff8565b67ffffffffffffffff1681526020016105c16060850160408601611013565b63ffffffff1681526020016105dc6080850160608601611013565b63ffffffff1681526020016001151581525085858151811061060057610600610f88565b6020026020010181905250827f7030f0046625a8e4337f019c2f8258d98f7ca10210e473baf40f2209d3b2c80a835f01602081019061063f9190610ff8565b61064f6040860160208701610ff8565b61065f6060870160408801611013565b61066f6080880160608901611013565b6040805167ffffffffffffffff958616815293909416602084015263ffffffff9182168385015216606082015290519081900360800190a250505080600101905061034f565b5060405163fd60a30160e01b81526001600160a01b037f0000000000000000000000000000000000000000000000000000000000000000169063fd60a30190610706908990899086906004016110a6565b5f604051808303815f87803b15801561071d575f80fd5b505af115801561072f573d5f803e3d5ffd5b50505050505050505050565b610743610aea565b6040517f16c38b3c00000000000000000000000000000000000000000000000000000000815281151560048201527f00000000000000000000000000000000000000000000000000000000000000006001600160a01b0316906316c38b3c906024015f604051808303815f87803b1580156107bc575f80fd5b505af11580156107ce573d5f803e3d5ffd5b5050505050565b5f6202a30067ffffffffffffffff164201905063389a75e1600c52335f52806020600c2055337fdbf36a107da19e49527a7176a1babf963b4b0ff8cde35ee35d6cd8f1f9ac7e1d5f80a250565b63389a75e1600c52335f525f6020600c2055337ffa7b8eab7da67f412cc9575ed43464468f9bfbae89d1675917346ca6d8fe3c925f80a2565b7f00000000000000000000000000000000000000000000000000000000000000006001600160a01b031663256929626040518163ffffffff1660e01b81526004015f604051808303815f87803b1580156108b3575f80fd5b505af11580156108c5573d5f803e3d5ffd5b50505050565b6040517f8905116500000000000000000000000000000000000000000000000000000000815260040160405180910390fd5b610905610aea565b8067ffffffffffffffff165f0361092f57604051634dfba02360e01b815260040160405180910390fd5b5f61093983610b06565b5f8481526020819052604090205490915067ffffffffffffffff90811690831611156109785760405163b8ed8e7760e01b815260040160405180910390fd5b67ffffffffffffffff8216815261098f8382610c47565b60405167ffffffffffffffff8316815283907fdd39f08529359534b3660c69f6821902a7d1ca7bc0c8df207292ae8365f3fe7c906020015b60405180910390a2505050565b6109dc610aea565b8063ffffffff165f03610a02576040516312dc788960e11b815260040160405180910390fd5b5f610a0c83610b06565b90508181602001818151610a20919061110d565b63ffffffff16905250610a338382610c47565b827f6c12789896534b7cad3795cded3ed69cb45ca4451171819aff4090e0d569cbf28383602001516040516109c792919063ffffffff92831681529116602082015260400190565b610a83610aea565b63389a75e1600c52805f526020600c208054421115610aa957636f5e88185f526004601cfd5b5f9055610ab581610d71565b50565b6040517feede9a7200000000000000000000000000000000000000000000000000000000815260040160405180910390fd5b638b78c6d819543314610b04576382b429005f526004601cfd5b565b604080516080810182525f8082526020820181905291810182905260608101919091525f8281526020819052604081205467ffffffffffffffff169003610b7c576040517f951e591800000000000000000000000000000000000000000000000000000000815260048101839052602401610486565b6040517fc18b8db4000000000000000000000000000000000000000000000000000000008152600481018390527f00000000000000000000000000000000000000000000000000000000000000006001600160a01b03169063c18b8db490602401608060405180830381865afa158015610bf8573d5f803e3d5ffd5b505050506040513d601f19601f82011682018060405250810190610c1c9190610f9c565b1515606085015263ffffffff908116604085015216602083015267ffffffffffffffff168152919050565b6040805160018082528183019092525f916020808301908036833750506040805160018082528183019092529293505f929150602082015b604080516080810182525f8082526020808301829052928201819052606082015282525f19909201910181610c7f57905050905083825f81518110610cc657610cc6610f88565b60200260200101818152505082815f81518110610ce557610ce5610f88565b602090810291909101015260405163fd60a30160e01b81526001600160a01b037f0000000000000000000000000000000000000000000000000000000000000000169063fd60a30190610d3e908590859060040161113b565b5f604051808303815f87803b158015610d55575f80fd5b505af1158015610d67573d5f803e3d5ffd5b5050505050505050565b638b78c6d81980546001600160a01b039092169182907f8be0079c531659141344cd1fd0a4f28419497f9722a3daafe3b4186f6b6457e05f80a355565b5f8083601f840112610dbe575f80fd5b50813567ffffffffffffffff811115610dd5575f80fd5b6020830191508360208260071b8501011115610def575f80fd5b9250929050565b5f805f8060408587031215610e09575f80fd5b843567ffffffffffffffff811115610e1f575f80fd5b8501601f81018713610e2f575f80fd5b803567ffffffffffffffff811115610e45575f80fd5b8760208260051b8401011115610e59575f80fd5b60209182019550935085013567ffffffffffffffff811115610e79575f80fd5b610e8587828801610dae565b95989497509550505050565b8015158114610ab5575f80fd5b5f60208284031215610eae575f80fd5b8135610eb981610e91565b9392505050565b5f60208284031215610ed0575f80fd5b5035919050565b67ffffffffffffffff81168114610ab5575f80fd5b5f8060408385031215610efd575f80fd5b823591506020830135610f0f81610ed7565b809150509250929050565b63ffffffff81168114610ab5575f80fd5b5f8060408385031215610f3c575f80fd5b823591506020830135610f0f81610f1a565b5f60208284031215610f5e575f80fd5b81356001600160a01b0381168114610eb9575f80fd5b634e487b7160e01b5f52604160045260245ffd5b634e487b7160e01b5f52603260045260245ffd5b5f805f8060808587031215610faf575f80fd5b8451610fba81610ed7565b6020860151909450610fcb81610f1a565b6040860151909350610fdc81610f1a565b6060860151909250610fed81610e91565b939692955090935050565b5f60208284031215611008575f80fd5b8135610eb981610ed7565b5f60208284031215611023575f80fd5b8135610eb981610f1a565b5f8151808452602084019350602083015f5b8281101561109c57815167ffffffffffffffff815116875263ffffffff602082015116602088015263ffffffff604082015116604088015260608101511515606088015250608086019550602082019150600181019050611040565b5093949350505050565b604081528260408201525f7f07ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff8411156110dd575f80fd5b8360051b808660608501378201828103606090810160208501526111039082018561102e565b9695505050505050565b63ffffffff818116838216019081111561113557634e487b7160e01b5f52601160045260245ffd5b92915050565b604080825283519082018190525f9060208501906060840190835b81811015611174578351835260209384019390920191600101611156565b50508381036020850152611103818661102e56fea26469706673582212203605364834149705544fa6a1ed7436399db80f3c5d742bfa2baa2e2b3500ba7b64736f6c634300081a0033","owner":"0x8da5cb5b","completeOwnershipHandover":"0xf04e283e","build":"96f6d5939dc5"};/*END*/
+const CHAIN = '0x14a34', RPC = 'https://sepolia.base.org', EXPLORER = 'https://sepolia.basescan.org';
+const MARKET = '0x878F4561D3a49544E42e5216Dc6376d3c19D9398';
+const $ = (id) => document.getElementById(id);
+const word = (a) => a.slice(2).toLowerCase().padStart(64, '0');
+const same = (a, b) => a.toLowerCase() === b.toLowerCase();
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const STEPS = {
+  catalog: { name: 'ProductCatalog', tx: () => ({ data: CODE.ProductCatalog + word(MARKET) }) },
+  handed: { name: 'Hand over the marketplace', tx: (s) => ({ to: MARKET, data: CODE.completeOwnershipHandover + word(s.catalog) }) },
+};
+let me = null, state = {}, busy = false;
+
+const log = (text, bad) => { $('log').textContent = text; $('log').className = bad ? 'bad' : ''; };
+const storeKey = () => 'catalog-deploy:' + CODE.build + ':' + me.toLowerCase();
+const save = () => { try { localStorage.setItem(storeKey(), JSON.stringify(state)); } catch {} };
+
+async function rpc(method, params) {
+  const res = await fetch(RPC, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }) });
+  if (!res.ok) throw new Error('Base Sepolia did not answer (' + res.status + '). Try again.');
+  const json = await res.json();
+  if (json.error) throw new Error(json.error.message);
+  return json.result;
+}
+
+function render() {
+  $('steps').replaceChildren(...Object.entries(STEPS).map(([key, step], i) => {
+    const li = document.createElement('li'), value = state[key];
+    li.textContent = `${i + 1}. ${step.name}${value ? ' ✓ ' : ''}`;
+    if (value) {
+      li.className = 'done';
+      const a = document.createElement('a');
+      a.href = EXPLORER + (key === 'handed' ? '/tx/' : '/address/') + value;
+      a.textContent = value; a.target = '_blank'; a.rel = 'noopener';
+      li.append(document.createElement('br'), a);
+    }
+    return li;
+  }));
+  $('deploy').disabled = !me || busy || !!state.catalog;
+  $('sure').disabled = busy || !state.catalog || !!state.handed;
+  $('handover').disabled = !me || busy || !state.catalog || !!state.handed || !$('sure').checked;
+  $('copy').hidden = !state.catalog;
+}
+
+async function connect() {
+  if (!window.ethereum) return log("No wallet found. Open this link in your wallet app's own browser.", true);
+  try {
+    [me] = await ethereum.request({ method: 'eth_requestAccounts' });
+    try { state = JSON.parse(localStorage.getItem(storeKey())) || {}; } catch { state = {}; }
+    $('who').textContent = 'Connected as ' + me;
+    $('connect').textContent = 'Connected';
+    log('');
+  } catch (e) { log(e.message || 'Wallet connection was refused.', true); }
+  render();
+}
+
+async function onRightChain() {
+  if (await ethereum.request({ method: 'eth_chainId' }) === CHAIN) return;
+  try { await ethereum.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: CHAIN }] }); }
+  catch (e) {
+    if (e.code === 4001) throw e;
+    await ethereum.request({ method: 'wallet_addEthereumChain', params: [{ chainId: CHAIN, chainName: 'Base Sepolia', rpcUrls: [RPC], blockExplorerUrls: [EXPLORER], nativeCurrency: { name: 'Ether', symbol: 'ETH', decimals: 18 } }] });
+  }
+  if (await ethereum.request({ method: 'eth_chainId' }) !== CHAIN) throw new Error('Switch your wallet to Base Sepolia, then try again.');
+}
+
+async function receipt(hash) {
+  for (let i = 0; i < 90; i++) {
+    const r = await rpc('eth_getTransactionReceipt', [hash]).catch(() => null);
+    if (r) return r;
+    await wait(2000);
+  }
+  throw new Error('Not confirmed after 3 minutes. Press the same button to keep checking.');
+}
+
+async function run(key) {
+  const step = STEPS[key];
+  // A saved hash means the wallet already sent this step: wait for it instead of sending it twice.
+  if (!state.pending) {
+    const tx = { from: me, ...step.tx(state) };
+    let gas;
+    for (let i = 0; !gas; i++) {
+      // The node answering may be a block behind the last step, so try a few times.
+      try { gas = await rpc('eth_estimateGas', [tx]); } catch (e) { if (i >= 4) throw e; await wait(2000); }
+    }
+    await onRightChain();
+    log(`Confirm "${step.name}" in your wallet…`);
+    state.pending = await ethereum.request({ method: 'eth_sendTransaction', params: [{ ...tx, gas: '0x' + (BigInt(gas) * 12n / 10n).toString(16) }] });
+    save();
+  }
+  log(`Waiting for "${step.name}"…`);
+  const r = await receipt(state.pending);
+  delete state.pending;
+  if (r.status !== '0x1') { save(); throw new Error(`"${step.name}" failed on-chain (${r.transactionHash}).`); }
+  if (key === 'catalog' && !r.contractAddress) { save(); throw new Error('This wallet cannot deploy contracts directly. Use a normal (non smart-contract) account.'); }
+  state[key] = key === 'handed' ? r.transactionHash : r.contractAddress;
+  save();
+}
+
+async function owner() {
+  return '0x' + (await rpc('eth_call', [{ to: MARKET, data: CODE.owner }, 'latest'])).slice(26);
+}
+
+async function go(key, done) {
+  busy = true; render();
+  try {
+    const [now] = await ethereum.request({ method: 'eth_requestAccounts' });
+    if (!same(now, me)) throw new Error('Your wallet switched accounts. Reload this page.');
+    if (!state.pending && !same(await owner(), me)) throw new Error('This account does not own the marketplace. Switch to the account that deployed it.');
+    await run(key);
+    log(done);
+  } catch (e) { log(e.code === 4001 ? 'Cancelled in the wallet. Nothing was sent.' : e.message || String(e), true); }
+  busy = false; render();
+}
+
+$('connect').onclick = connect;
+$('sure').onchange = render;
+$('deploy').onclick = () => go('catalog', 'Deployed. Copy the address and send it to Claude to check before step 2. You have 48 hours to do step 2.');
+$('handover').onclick = () => go('handed', 'Done. The catalog now controls the marketplace.');
+$('copy').onclick = async () => {
+  const text = 'ProductCatalog: ' + state.catalog;
+  try { await navigator.clipboard.writeText(text); log('Copied.\n' + text); } catch { log(text); }
+};
+render();
+</script>
+</body>
+</html>
