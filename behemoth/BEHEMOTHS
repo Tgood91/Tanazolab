@@ -1,0 +1,179 @@
+# Calgary GTA — Vehicle Additions (2026-12-23)
+
+Six vehicles added to the Calgary GTA catalog: Mazda RX-7 FD3S,
+BMW E30, Mercedes R170, Toyota Hilux, Nissan 280SX, and the
+Mitsubishi Lancer Evolution X RALLIART custom build.
+
+## Mazda RX-7 FD3S
+
+| | |
+|---|---|
+| Engine | 13B-REW |
+| Aspiration | Sequential twin-turbo (90s tech) |
+| Drivetrain | RWD |
+| Gearbox | 5-speed manual, optional 6-speed drivetrain |
+| Redline | 7,500 rpm |
+| Top speed | 280 km/h |
+
+Compression ratios by era:
+
+| Ratio | Years | Engine / aspiration |
+|---|---|---|
+| 9.2:1 | 1974-1978 | Naturally aspirated |
+| 9.4:1 | 1984-1988 | Naturally aspirated |
+| 9.7:1 | 1989-1992 | Naturally aspirated |
+| 8.5:1 | 1986-1988 | 13B-T turbocharged |
+| 9.0:1 | 1989-1991 | 13B-T turbocharged |
+| 9.0:1 | — | 13B-REW and 13B-RE turbocharged |
+
+## BMW E30
+
+| | |
+|---|---|
+| Engine | M50 inline-6 |
+| Aspiration | Single turbo |
+| Peak boost | 1.5 bar |
+| Redline | 6,500 rpm |
+| Top speed | 270 km/h |
+
+## Mercedes R170
+
+| | |
+|---|---|
+| Engine | V6 |
+| Aspiration | Twin-turbo |
+| Redline | 6,800 rpm |
+| Top speed | 260 km/h |
+
+## Toyota Hilux LUMBER
+
+| | |
+|---|---|
+| Engine | 2.2 turbo diesel |
+| Redline | 4,200 rpm |
+| Top speed | 140 km/h |
+
+## Nissan 280SX
+
+Two engine options:
+
+| Engine | Redline | Top speed |
+|---|---|---|
+| L28 inline-6 | 5,500 rpm | 170 km/h |
+| SR20DET (swap) | 7,200 rpm | 277 km/h |
+
+## Mitsubishi Lancer Evolution X RALLIART (2011)
+
+Model `lancer-evo-x-ralliart`, listed in
+`calgary-gta/vehicles/behemoth-ralliart.lua` / `.ts`.
+
+**This is a custom build, not a factory model.** Mitsubishi's own
+"GSR Tuned by RALLIART" Evo X was a 2007 launch edition with a
+5-speed manual. In 2011 the 6-speed Evo X was the twin-clutch car,
+and the "Lancer Ralliart" was a separate, milder 237 hp model.
+This one is the 2011 twin-clutch Evo X with Ralliart parts.
+The Evo X never had a factory 6-speed manual.
+**RALLIART**
+| | |
+|---|---|
+| Chassis | CZ4A |
+| Engine | 4B11T, 2.0 turbo four |
+| Factory output | 300 PS, 422 Nm (Japan) |
+| Drive | AWD (S-AWC) |
+| Gearbox | 6-speed twin-clutch (TC-SST) |
+| Build target | 450 PS (proposal) |
+
+Build (proposed, ungraded, no part numbers yet): Ralliart exhaust,
+front lip, side skirts and rear wing; larger turbo, fuel pump and
+injectors; coilovers; plated front and rear diffs.
+
+*Flag:* the twin-clutch gearbox needs upgraded clutches and a fluid
+cooler before the torque goes up.
+
+## Lua
+
+```lua
+-- Calgary GTA vehicle additions (2026-12-23)
+local vehicles = {
+  {
+    id = "rx7_fd3s",
+    name = "Mazda RX-7 FD3S",
+    engine = "13B-REW",
+    aspiration = "sequential_twin_turbo", -- 90s tech
+    drivetrain = "RWD",
+    gearbox = "5MT",
+    gearboxOptional = "6MT",
+    redlineRpm = 7500,
+    topSpeedKmh = 280,
+    compressionRatios = {
+      { ratio = 9.2, years = "1974-1978", aspiration = "NA" },
+      { ratio = 9.4, years = "1984-1988", aspiration = "NA" },
+      { ratio = 9.7, years = "1989-1992", aspiration = "NA" },
+      { ratio = 8.5, years = "1986-1988", engine = "13B-T", aspiration = "turbo" },
+      { ratio = 9.0, years = "1989-1991", engine = "13B-T", aspiration = "turbo" },
+      { ratio = 9.0, engine = "13B-REW / 13B-RE", aspiration = "turbo" },
+    },
+  },
+  {
+    id = "bmw_e30_m50",
+    name = "BMW E30",
+    engine = "M50",
+    layout = "inline_6",
+    aspiration = "single_turbo",
+    peakBoostBar = 1.5,
+    redlineRpm = 6500,
+    topSpeedKmh = 270,
+  },
+  {
+    id = "mercedes_r170",
+    name = "Mercedes R170",
+    engine = "V6",
+    layout = "v6",
+    aspiration = "twin_turbo",
+    redlineRpm = 6800,
+    topSpeedKmh = 260,
+  },
+  {
+    id = "toyota_hilux",
+    name = "Toyota Hilux",
+    engine = "2.2 turbo diesel",
+    aspiration = "turbo_diesel",
+    redlineRpm = 4200,
+    topSpeedKmh = 140,
+  },
+  {
+    id = "nissan_280sx",
+    name = "Nissan 280SX",
+    engines = {
+      { code = "L28", layout = "inline_6", redlineRpm = 5500, topSpeedKmh = 170 },
+      { code = "SR20DET", swap = true, redlineRpm = 7200, topSpeedKmh = 277 },
+    },
+  },
+  {
+    id = "lancer_evo_x_ralliart",
+    name = "Mitsubishi Lancer Evolution X RALLIART",
+    year = 2011,
+    chassis = "CZ4A",
+    engine = "4B11T",
+    layout = "inline_4",
+    aspiration = "turbo",
+    displacementL = 2.0,
+    factoryOutputPS = 300, -- Japan
+    factoryTorqueNm = 422,
+    drivetrain = "AWD", -- S-AWC
+    gearbox = "6-speed twin-clutch (TC-SST)",
+    buildTargetPS = 450, -- proposal
+    customBuild = true,
+    build = { -- proposed, ungraded, no part numbers yet
+      "Ralliart exhaust", "Ralliart front lip", "Ralliart side skirts", "Ralliart rear wing",
+      "larger turbo", "fuel pump", "injectors", "coilovers",
+      "plated front diff", "plated rear diff",
+    },
+    flags = {
+      "TC-SST needs upgraded clutches + fluid cooler before torque goes up",
+    },
+  },
+}
+
+return vehicles
+```
