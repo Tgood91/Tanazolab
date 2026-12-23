@@ -176,8 +176,10 @@ A deliberately small, balanced arsenal where **the weapon cards are the source o
 | Mythical Black Draco 7.62mm | 32 | -15 HP | -10 | Full-auto, ~600 rpm |
 | .223 Carbine | 21 | -12 HP | -10 | Semi/burst; the armour-piercing pick |
 | Glizzy19 (Glock 19) | 18 | -10 HP | -8 | The reliable sidearm |
+| MossBerg 300 (action edition) | 8 | -18 | -15 | 12 gauge |
+| Mini-14 tactical w/Switch | 13 | -19 | -14| .223 caliber |
 
-- **Teflon Armour** — buyable at Calgary Arms (2,400 Silver, bank) or the Underground Arms Broker (2,200, cash). Armour reduces damage; it never deletes it.
+|- **Teflon Armour** — buyable at Calgary Arms (2,400 Silver, bank) or the Underground Arms Broker (2,200, cash). Armour reduces damage; it never deletes it.|
 - Server-enforced carried and loaded rounds, spec lines in shop and inventory, and a 100 HP range dummy in Phone to Character with a Teflon toggle so you can feel the numbers before you spend.
 - Ten more weapon cards are drafted (Mini-14 Tactical, RPEEG rocket launcher, Winchesstar 300 Magnum, Mozzburg 300, Baretta 9mm) — draft-only until they are balanced and wired in properly.
 
@@ -203,8 +205,9 @@ Value settles on-chain; play stays off-chain.
 1. **The map is the game.** Streets, alleys, bridges — named, counted, driven.
 2. **Nothing blocks the drive.** HUD stays slim; notifications stay small.
 3. **Cards win.** When design docs conflict, the weapon cards and wired stats are truth.
-4. **Guardrails before money.** Fail-closed, escalate-never-guess, testnet before mainnet.
-5. **Not done until it is absolutely fully done.** No public release, no store push, until the last 24 segments are driven and the game earns it.
+4. **Keep FPS aspects as key, OPS will be a LARGE economy** create a reload function.
+5. **Guardrails before money.** Fail-closed, escalate-never-guess, testnet before mainnet.
+6. **Not done until it is absolutely fully done.** No public release, no store push, until the last 24 segments are driven and the game earns it.
 
 ---
 
@@ -230,10 +233,10 @@ Built by **Tanaz (Tanner Goodridge)** — Grande Prairie / Calgary, Alberta. Par
 *403. YYC. Stampede City. Drive it like you live here — because somebody does.*
 # Behemoth — The Eight-Car Collection
 
-Eight JDM legends. No-compromises spec. Exact part numbers, front-to-back
+ JDM legends. No-compromises spec. Exact part numbers, front-to-back
 IRL sourcing, every category decided — not hedged to a sensible middle.
 
-## The eight
+## The vheicle
 1. **Nissan Silvia K's S13** — CA18DET/SR20DET era, the drift foundation
 2. **Toyota Celica GT-Four ST205** — 3S-GTE, rally-bred AWD (ST185-vs-ST205 still open)
 3. **Honda Prelude Si 4WS BA5** — four-wheel steering, B20A
@@ -242,7 +245,57 @@ IRL sourcing, every category decided — not hedged to a sensible middle.
 6. **Nissan Skyline GT-R BNR32** — RB26DETT, ATTESA E-TS, Godzilla
 7. **Honda CRX EF8 SiR (1989)** — B16A VTEC in a featherweight shell
 8. **Nissan Skyline GT-R BNR34** — RB26, the final form. All categories decided,
-   11 NISMO wishes equipped
+**EXTRA LUA GEMS**
+
+-- Calgary GTA vehicle additions (2026-12-23)
+local vehicles = {
+  {
+    id = "rx7_fd3s",
+    name = "Mazda RX-7 FD3S",
+    engine = "13B-REW",
+    aspiration = "sequential_twin_turbo", -- 90s tech
+    drivetrain = "RWD",
+    gearbox = "5MT",
+    gearboxOptional = "6MT",
+    redlineRpm = 7500,
+    topSpeedKmh = 280,
+  },
+  {
+    id = "bmw_e30_m50",
+    name = "BMW E30",
+    engine = "M50",
+    layout = "inline_6",
+    aspiration = "single_turbo",
+    peakBoostBar = 1.5,
+    redlineRpm = 6500,
+    topSpeedKmh = 270,
+  },
+  {
+    id = "mercedes_r170",
+    name = "Mercedes R170",
+    engine = "V6", addition v10,
+    layout = "v6",
+    aspiration = "twin_turbo",
+    redlineRpm = 6800,
+    topSpeedKmh = 260,
+  },
+  {
+    id = "toyota_hilux",
+    name = "Toyota Hilux",
+    engine = "2.2 turbo diesel",
+    aspiration = "turbo_diesel",
+    redlineRpm = 4200,
+    topSpeedKmh = 140,
+  },
+  {
+    id = "nissan_280sx",
+    name = "Nissan 280SX",
+    engines = {
+      { code = "L28", layout = "inline_6", redlineRpm = 5500, topSpeedKmh = 170 },
+      { code = "SR20DET", swap = true, redlineRpm = 7200, topSpeedKmh = 277 },
+    },
+  },
+}
 
 ## Rules of the build
 - **No-compromises spec** — when asked for the behemoth route, give the full
