@@ -68,6 +68,9 @@ In `calgary-gta/marketplace`, after `npm ci`:
    export MARKET_CONTRACT=0x878F4561D3a49544E42e5216Dc6376d3c19D9398 MARKET_RPC_URL=https://sepolia.base.org
    node server.ts
    ```
+   On a host with no disk, such as Render's free plan, set `DATABASE_URL` to a Postgres database (a free Neon
+   project works) instead of `MARKETPLACE_LEDGER`. The ledger is then saved there and reloads after every restart.
+   `MARKETPLACE_SECRET` must stay the same from then on, or the saved ledger won't load.
 3. Open `http://localhost:4030/testnet` with the owner's wallet. List an item, add test USDC to the reserve, and set the signer.
 4. Stop the server, add the lines below and start it again. It refuses to start if the escrow does not trust the key.
    ```bash

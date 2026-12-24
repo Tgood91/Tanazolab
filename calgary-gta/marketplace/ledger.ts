@@ -2,6 +2,8 @@
 // Balances and inventory are never stored, only rebuilt from entries. Each HMAC also covers the
 // previous one, so editing, dropping or reordering a line makes the ledger refuse to load.
 // One process per file: writes are synchronous and are not coordinated between processes.
+// With a `store` (a database, see pg-store.ts) each line is also written there, in nonce order, and
+// `durable()` resolves once every line so far is saved. A failed store write closes the ledger.
 import { createHmac, timingSafeEqual } from "node:crypto";
 import {
   closeSync, existsSync, fsyncSync, openSync, readFileSync, truncateSync, writeSync,
@@ -35,6 +37,9 @@ export type LedgerInput = {
   closes?: number;
 };
 
+/** Somewhere outside the process to keep ledger lines. Lines arrive one at a time, in nonce order. */
+export type LedgerStore = { append(nonce: number, line: string): Promise<void> };
+
 export type LedgerEntry = LedgerInput & { nonce: number; timestamp: number; hmac: string };
 export type Recorded = { entry: LedgerEntry; balanceAfter: number; ownedAfter: number };
 
@@ -58,6 +63,8 @@ export class Ledger {
   #secret: string;
   #now: () => number;
   #fd: number | undefined;
+  #store: LedgerStore | undefined;
+  #pending: Promise<void> = Promise.resolve();
   #broken = false;
   #lastHmac = GENESIS;
   #nonce = 0;
@@ -66,11 +73,19 @@ export class Ledger {
   #openCashOuts = new Map<number, LedgerEntry>();
   #cashedOut = new Map<string, number>();
 
-  /** Omit `file` for an in-memory ledger (tests, demo). */
-  constructor(options: { secret: string; file?: string; now?: () => number }) {
+  /**
+   * Omit `file` and `store` for an in-memory ledger (tests, demo). With a `store`, pass the lines it
+   * already holds as `lines`, oldest first.
+   */
+  constructor(options: { secret: string; file?: string; store?: LedgerStore; lines?: readonly string[]; now?: () => number }) {
     if (options.secret.length < 32) throw new Error("ledger secret must be at least 32 characters");
+    if (options.file && options.store) throw new Error("use a ledger file or a store, not both");
     this.#secret = options.secret;
     this.#now = options.now ?? Date.now;
+    if (options.store) {
+      this.#loadLines(options.lines ?? []);
+      this.#store = options.store;
+    }
     if (options.file) {
       if (existsSync(options.file)) this.#load(options.file);
       this.#fd = openSync(options.file, "a", 0o600);
@@ -128,8 +143,18 @@ export class Ledger {
         throw error;
       }
     }
+    if (this.#store) {
+      // Chained, so lines reach the store in nonce order; after one failure every later write fails too.
+      const store = this.#store;
+      const line = JSON.stringify(entry);
+      this.#pending = this.#pending.then(() => store.append(entry.nonce, line));
+      this.#pending.catch(() => { this.#broken = true; });
+    }
     return this.#apply(entry);
   }
+
+  /** Resolves once every entry appended so far is saved in the store. Rejects if a store write failed. */
+  durable(): Promise<void> { return this.#pending; }
 
   close(): void {
     if (this.#fd !== undefined) closeSync(this.#fd);
@@ -230,7 +255,11 @@ export class Ledger {
     const bytes = readFileSync(file);
     // A last line with no newline is a write that crashed before anyone got a receipt: drop it.
     const end = bytes.lastIndexOf(0x0a) + 1;
-    const lines = bytes.subarray(0, end).toString("utf8").split("\n").slice(0, -1);
+    this.#loadLines(bytes.subarray(0, end).toString("utf8").split("\n").slice(0, -1));
+    if (end < bytes.length) truncateSync(file, end);
+  }
+
+  #loadLines(lines: readonly string[]): void {
     lines.forEach((line, index) => {
       try {
         const { hmac, ...unsigned } = JSON.parse(line) as LedgerEntry;
@@ -241,9 +270,9 @@ export class Ledger {
         this.#check(unsigned);
         this.#apply({ ...unsigned, hmac });
       } catch (error) {
-        throw new Error(`ledger line ${index + 1} rejected: ${(error as Error).message}`);
+        const hint = index === 0 && (error as Error).message === "bad HMAC" ? " (was MARKETPLACE_SECRET changed?)" : "";
+        throw new Error(`ledger line ${index + 1} rejected: ${(error as Error).message}${hint}`);
       }
     });
-    if (end < bytes.length) truncateSync(file, end);
   }
 }

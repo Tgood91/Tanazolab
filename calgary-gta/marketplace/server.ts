@@ -1,6 +1,8 @@
 // server.ts — HTTP API and shop page for the marketplace. Node 22.18+.
 //   Demo:  node calgary-gta/marketplace/server.ts --demo
 //   Real:  MARKETPLACE_SECRET=... MARKETPLACE_LEDGER=/path/ledger.jsonl node calgary-gta/marketplace/server.ts
+//   Or keep the ledger in Postgres (e.g. a free Neon database) instead of a file: set DATABASE_URL in place of
+//   MARKETPLACE_LEDGER. MARKETPLACE_SECRET must then stay the same across restarts, or the ledger won't load.
 //   Testnet market page at /testnet (Base Sepolia; run `npm ci` here first): also set MARKET_CONTRACT and
 //   MARKET_RPC_URL. GAME_ORIGIN (e.g. https://game.example) lets the game at that address sign wallets in too.
 //   Cash-outs (Base Sepolia; run `npm ci` here first): also set CASHOUT_CONTRACT, CASHOUT_RPC_URL and
@@ -53,7 +55,7 @@ export function readSession(secret: string, token: string, now = Date.now()): st
   return Number(expiry) > now ? player : undefined;
 }
 
-function send(res: ServerResponse, status: number, body: unknown): void {
+function sendNow(res: ServerResponse, status: number, body: unknown): void {
   res.writeHead(status, { "content-type": "application/json", "cache-control": "no-store" });
   res.end(JSON.stringify(body));
 }
@@ -74,7 +76,18 @@ async function readIntent(req: IncomingMessage, limit = MAX_BODY): Promise<Recor
   }
 }
 
-export function createMarketplaceServer(service: MarketplaceService, secret: string, cashOuts?: CashOutService, testnet?: TestnetMarket) {
+/** `durable` resolves once the ledger is saved; with it, no reply is sent before the entry it reports is stored. */
+export function createMarketplaceServer(
+  service: MarketplaceService, secret: string, cashOuts?: CashOutService, testnet?: TestnetMarket, durable?: () => Promise<void>,
+) {
+  function send(res: ServerResponse, status: number, body: unknown): Promise<void> | void {
+    if (!durable) return sendNow(res, status, body);
+    return durable().then(() => sendNow(res, status, body), (error) => {
+      console.error("ledger write failed", error);
+      if (!res.headersSent) sendNow(res, 503, { ok: false, reason: "ledger_unavailable" });
+    });
+  }
+
   let cached: { at: number; snapshot: Promise<MarketSnapshot> } | undefined;
   /** Everyone looking at the page shares one chain read every few seconds. */
   function snapshot(chain: MarketChain): Promise<MarketSnapshot> {
@@ -232,11 +245,28 @@ if (import.meta.main) {
   const demo = process.argv.includes("--demo");
   const secret = demo ? randomBytes(32).toString("hex") : process.env.MARKETPLACE_SECRET;
   const file = demo ? undefined : process.env.MARKETPLACE_LEDGER;
-  if (!secret || (!demo && !file)) {
-    console.error("Set MARKETPLACE_SECRET (32+ characters) and MARKETPLACE_LEDGER, or pass --demo.");
+  const databaseUrl = demo ? undefined : process.env.DATABASE_URL;
+  if (!secret || (!demo && !file && !databaseUrl) || (file && databaseUrl)) {
+    console.error("Set MARKETPLACE_SECRET (32+ characters) and one of MARKETPLACE_LEDGER or DATABASE_URL, or pass --demo.");
     process.exit(1);
   }
-  const ledger = new Ledger({ secret, file });
+  let ledger: Ledger;
+  if (databaseUrl) {
+    const { openPgLedger } = await import("./pg-store.ts");
+    const saved = await openPgLedger(databaseUrl);
+    const store = {
+      append: (nonce: number, line: string) => saved.store.append(nonce, line).catch((error: unknown) => {
+        // The ledger is closed now. Exit so the host restarts us and we reload what the database holds.
+        console.error("ledger database write failed; restarting", error);
+        setTimeout(() => process.exit(1), 1000).unref();
+        throw error;
+      }),
+    };
+    ledger = new Ledger({ secret, store, lines: saved.lines });
+    console.log(`ledger: ${saved.lines.length} entries loaded from the database`);
+  } else {
+    ledger = new Ledger({ secret, file });
+  }
   const service = new MarketplaceService({ catalog: listings, ledger });
 
   const { CASHOUT_CONTRACT: contract, CASHOUT_RPC_URL: rpcUrl, CASHOUT_SIGNER_KEY_FILE: keyFile } = process.env;
@@ -278,7 +308,7 @@ if (import.meta.main) {
     testnet = { chain, login: new WalletLogin(chain), purchases: new PurchaseDelivery({ ledger, chain, catalog: listings }), gameOrigin: gameOrigin || undefined };
   }
   const port = Number(process.env.PORT ?? 4030);
-  createMarketplaceServer(service, secret, cashOuts, testnet).listen(port, process.env.HOST ?? "127.0.0.1", () => {
+  createMarketplaceServer(service, secret, cashOuts, testnet, databaseUrl ? () => ledger.durable() : undefined).listen(port, process.env.HOST ?? "127.0.0.1", () => {
     console.log(`marketplace on http://localhost:${port}`);
     if (demo) {
       service.credit("demo", 20000, "demo wallet", "demo-wallet");
