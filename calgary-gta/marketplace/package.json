@@ -10,6 +10,7 @@
     "test": "node --test *.test.ts"
   },
   "dependencies": {
+    "pg": "8.23.1",
     "viem": "2.58.15"
   }
 }
