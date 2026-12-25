@@ -7,6 +7,7 @@ import { aftermarketCars } from "../../vehicles/aftermarket-cars.ts";
 import { behemothRalliart } from "../../vehicles/behemoth-ralliart.ts";
 import { stiNismoBuilds } from "../../vehicles/sti-nismo.ts";
 import { box, dot, flat, INK, line, poster, shape } from "./kit.ts";
+import { profiles, realisticPoster } from "./realistic.ts";
 
 const cars = [...stiNismoBuilds, ...behemothRalliart, ...aftermarketCars];
 type Model = (typeof cars)[number]["model"];
@@ -154,9 +155,14 @@ function range(id: InstanceId, turn: number, x0: number, x1: number, base: numbe
   return out;
 }
 
+function streetSign(road: string): string {
+  const label = road.toUpperCase(), width = label.length * 15 + 44;
+  return flat("M62 150h9v352h-9z", "#8b969d") + shape(box(40, 112, width, 46, 6), "#1d6b4b", 4)
+    + `<text x="${40 + width / 2}" y="144" text-anchor="middle" font-family="Barlow, Roboto, Arial, sans-serif" font-weight="700" font-size="24" textLength="${width - 40}" fill="#ffffff">${label}</text>`;
+}
+
 function backdrop(look: Look, turn: number, road: string): string {
   const [sky, glow, far, near, ground, lit] = skies[look.sky];
-  const label = road.toUpperCase(), width = label.length * 15 + 44;
   return `<rect width="1200" height="675" fill="${sky}"/>` + flat("M0 470Q600 10 1200 470V675H0z", glow)
     + flat("M0 0h1200v250Q600-90 0 250z", mix(sky, INK, 0.45)) + `<path d="M0 0h1200v190Q600-110 0 190z" fill="url(#dots)"/>`
     + range("peakSnow", turn, -120, 1320, 430, 0.42, mix(far, glow, 0.35), far, "#fbf9f2")
@@ -165,8 +171,7 @@ function backdrop(look: Look, turn: number, road: string): string {
     + Array.from({ length: 7 }, (_, i) => flat(`M${i * 190 - 40} 628h104l-10 12h-104z`, "#d9ad3c")).join("")
     // Shadow on the road, drawn here so the sticker outline does not trace it.
     + `<ellipse cx="606" cy="${ROAD}" rx="${((look.body.length / 2) * SCALE + 14).toFixed(0)}" ry="13" fill="#07090c" opacity=".75"/>`
-    + flat("M62 150h9v352h-9z", "#8b969d") + shape(box(40, 112, width, 46, 6), "#1d6b4b", 4)
-    + `<text x="${40 + width / 2}" y="144" text-anchor="middle" font-family="Barlow, Roboto, Arial, sans-serif" font-weight="700" font-size="24" textLength="${width - 40}" fill="#ffffff">${label}</text>`;
+    + streetSign(road);
 }
 
 const SCALE = 0.205, ROAD = 575;
@@ -271,7 +276,10 @@ function car(look: Look, scoop: boolean): string {
 }
 
 for (const [i, build] of cars.entries()) {
-  const look = looks[build.model];
-  const svg = poster(backdrop(look, i, build.testRoad.split("|")[0]), car(look, build.maker === "STI" || look.scoop === true), "translate(0 -4)");
+  const look = looks[build.model], road = build.testRoad.split("|")[0], real = profiles[build.model];
+  const svg = real ? realisticPoster(real, {
+    sky: "#5f8fb8", haze: "#c9d8df", sun: i % 2 ? 0.78 : 0.24, sign: streetSign(road),
+    mountains: range("peakSnow", i, -120, 1320, 440, 0.36, "#f3f6f8", "#7189a0") + range("ridgeGreen", i + 1, -200, 1400, 486, 0.22, "#6f8478", "#465a4c"),
+  }) : poster(backdrop(look, i, road), car(look, build.maker === "STI" || look.scoop === true), "translate(0 -4)");
   writeFileSync(new URL(`../images/${build.image}`, import.meta.url), svg);
 }
