@@ -3,11 +3,13 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { inflateSync } from "node:zlib";
 import { sampleHeight, type InstanceId } from "../../terrain/terrain.ts";
+import { aftermarketCars } from "../../vehicles/aftermarket-cars.ts";
 import { behemothRalliart } from "../../vehicles/behemoth-ralliart.ts";
 import { stiNismoBuilds } from "../../vehicles/sti-nismo.ts";
 import { box, dot, flat, INK, line, poster, shape } from "./kit.ts";
+import { profiles, realisticPoster } from "./realistic.ts";
 
-const cars = [...stiNismoBuilds, ...behemothRalliart];
+const cars = [...stiNismoBuilds, ...behemothRalliart, ...aftermarketCars];
 type Model = (typeof cars)[number]["model"];
 type Point = [x: number, y: number, radius?: number];
 type Wing = "low" | "tall" | "gt" | "roof";
@@ -16,7 +18,7 @@ type Body = {
   length: number; height: number; wheelbase: number; nose: number; hood: number; cowl: [number, number];
   roof: [number, number]; deck: [number, number]; doors: 2 | 4; hatch?: boolean; lamp: "slim" | "tall" | "swept"; tail: "round" | "block";
 };
-type Look = { body: Body; paint: string; light: string; dark: string; wheel: string; spokes: number; wing: Wing; stripe?: string; flares?: boolean; hoodPaint?: string; scoop?: boolean; slashes?: boolean; sky: number };
+type Look = { body: Body; paint: string; light: string; dark: string; wheel: string; spokes: number; wing?: Wing; stripe?: string; flares?: boolean; hoodPaint?: string; scoop?: boolean; slashes?: boolean; sky: number };
 
 const legacy: Body = { length: 4510, height: 1395, wheelbase: 2580, nose: 900, hood: 700, cowl: [1360, 930], roof: [1990, 3080], deck: [3750, 1000], doors: 4, lamp: "slim", tail: "block" };
 const gc8: Body = { length: 4350, height: 1405, wheelbase: 2520, nose: 850, hood: 700, cowl: [1290, 930], roof: [1900, 2950], deck: [3600, 1010], doors: 4, lamp: "slim", tail: "block" };
@@ -39,6 +41,12 @@ const gto: Body = { length: 4555, height: 1285, wheelbase: 2470, nose: 1010, hoo
 const ef8: Body = { length: 3800, height: 1270, wheelbase: 2300, nose: 790, hood: 670, cowl: [1200, 890], roof: [1810, 2480], deck: [3580, 960], doors: 2, hatch: true, lamp: "slim", tail: "block" };
 const cz4: Body = { length: 4495, height: 1480, wheelbase: 2650, nose: 900, hood: 790, cowl: [1260, 1010], roof: [1970, 3080], deck: [3820, 1110], doors: 4, lamp: "swept", tail: "block" };
 const d33: Body = { length: 4380, height: 1265, wheelbase: 2510, nose: 950, hood: 650, cowl: [1430, 870], roof: [2070, 2650], deck: [3830, 960], doors: 2, lamp: "swept", tail: "block" };
+const fd3s: Body = { length: 4285, height: 1230, wheelbase: 2425, nose: 910, hood: 580, cowl: [1420, 840], roof: [2080, 2620], deck: [3620, 940], doors: 2, lamp: "slim", tail: "round" };
+const e30: Body = { length: 4325, height: 1380, wheelbase: 2570, nose: 750, hood: 740, cowl: [1420, 930], roof: [1950, 2950], deck: [3550, 960], doors: 2, lamp: "tall", tail: "block" };
+const r170: Body = { length: 4010, height: 1280, wheelbase: 2400, nose: 790, hood: 720, cowl: [1500, 930], roof: [2020, 2550], deck: [3100, 980], doors: 2, lamp: "swept", tail: "block" };
+const ln65: Body = { length: 4700, height: 1790, wheelbase: 2840, nose: 740, hood: 1020, cowl: [1280, 1140], roof: [1720, 2500], deck: [2680, 1140], doors: 2, lamp: "tall", tail: "block" };
+const s130: Body = { length: 4420, height: 1295, wheelbase: 2320, nose: 950, hood: 660, cowl: [1620, 900], roof: [2280, 2900], deck: [3950, 950], doors: 2, lamp: "tall", tail: "block" };
+const se3p: Body = { length: 4435, height: 1340, wheelbase: 2700, nose: 830, hood: 680, cowl: [1380, 920], roof: [2080, 2850], deck: [3780, 1000], doors: 4, lamp: "swept", tail: "round" };
 
 const blue = { paint: "#1f4fa8", light: "#5f92e6", dark: "#12306c" };
 const white = { paint: "#e9ecea", light: "#ffffff", dark: "#aab4b8" };
@@ -78,6 +86,12 @@ const looks: Record<Model, Look> = {
   "skyline-bnr34": { body: r34, ...blue, wheel: bronze, spokes: 6, wing: "tall", flares: true, sky: 5 },
   "lancer-evo-x-ralliart": { body: cz4, ...white, wheel: "#3a4048", spokes: 10, wing: "gt", flares: true, hoodPaint: "#2b2f37", slashes: true, sky: 1 },
   "eclipse-gsx-d33a": { body: d33, paint: "#6fae2e", light: "#b6e670", dark: "#3f6a17", wheel: "#e9ecea", spokes: 5, wing: "tall", sky: 4 },
+  "rx7-fd3s": { body: fd3s, paint: "#b8252c", light: "#f06a62", dark: "#74131a", wheel: grey, spokes: 5, wing: "low", sky: 5 },
+  "bmw-e30-m50": { body: e30, paint: "#2b3f73", light: "#6f8acb", dark: "#182547", wheel: grey, spokes: 10, sky: 2 },
+  "mercedes-r170": { body: r170, ...silver, wheel: grey, spokes: 5, sky: 4 },
+  "toyota-hilux": { body: ln65, ...white, wheel: "#e9ecea", spokes: 8, flares: true, sky: 1 },
+  "nissan-280sx": { body: s130, paint: "#8a5a2b", light: "#c9935a", dark: "#573616", wheel: grey, spokes: 5, sky: 0 },
+  "mazda-rx8-13b-msp": { body: se3p, paint: "#c4262e", light: "#ff7a6e", dark: "#7c131b", wheel: "#3a4048", spokes: 5, wing: "low", sky: 3 },
 };
 
 // sky, glow, mountains back to front, road, lit
@@ -141,9 +155,14 @@ function range(id: InstanceId, turn: number, x0: number, x1: number, base: numbe
   return out;
 }
 
+function streetSign(road: string): string {
+  const label = road.toUpperCase(), width = label.length * 15 + 44;
+  return flat("M62 150h9v352h-9z", "#8b969d") + shape(box(40, 112, width, 46, 6), "#1d6b4b", 4)
+    + `<text x="${40 + width / 2}" y="144" text-anchor="middle" font-family="Barlow, Roboto, Arial, sans-serif" font-weight="700" font-size="24" textLength="${width - 40}" fill="#ffffff">${label}</text>`;
+}
+
 function backdrop(look: Look, turn: number, road: string): string {
   const [sky, glow, far, near, ground, lit] = skies[look.sky];
-  const label = road.toUpperCase(), width = label.length * 15 + 44;
   return `<rect width="1200" height="675" fill="${sky}"/>` + flat("M0 470Q600 10 1200 470V675H0z", glow)
     + flat("M0 0h1200v250Q600-90 0 250z", mix(sky, INK, 0.45)) + `<path d="M0 0h1200v190Q600-110 0 190z" fill="url(#dots)"/>`
     + range("peakSnow", turn, -120, 1320, 430, 0.42, mix(far, glow, 0.35), far, "#fbf9f2")
@@ -152,8 +171,7 @@ function backdrop(look: Look, turn: number, road: string): string {
     + Array.from({ length: 7 }, (_, i) => flat(`M${i * 190 - 40} 628h104l-10 12h-104z`, "#d9ad3c")).join("")
     // Shadow on the road, drawn here so the sticker outline does not trace it.
     + `<ellipse cx="606" cy="${ROAD}" rx="${((look.body.length / 2) * SCALE + 14).toFixed(0)}" ry="13" fill="#07090c" opacity=".75"/>`
-    + flat("M62 150h9v352h-9z", "#8b969d") + shape(box(40, 112, width, 46, 6), "#1d6b4b", 4)
-    + `<text x="${40 + width / 2}" y="144" text-anchor="middle" font-family="Barlow, Roboto, Arial, sans-serif" font-weight="700" font-size="24" textLength="${width - 40}" fill="#ffffff">${label}</text>`;
+    + streetSign(road);
 }
 
 const SCALE = 0.205, ROAD = 575;
@@ -258,7 +276,10 @@ function car(look: Look, scoop: boolean): string {
 }
 
 for (const [i, build] of cars.entries()) {
-  const look = looks[build.model];
-  const svg = poster(backdrop(look, i, build.testRoad.split("|")[0]), car(look, build.maker === "STI" || look.scoop === true), "translate(0 -4)");
+  const look = looks[build.model], road = build.testRoad.split("|")[0], real = profiles[build.model];
+  const svg = real ? realisticPoster(real, {
+    sky: "#5f8fb8", haze: "#c9d8df", sun: i % 2 ? 0.78 : 0.24, sign: streetSign(road),
+    mountains: range("peakSnow", i, -120, 1320, 440, 0.36, "#f3f6f8", "#7189a0") + range("ridgeGreen", i + 1, -200, 1400, 486, 0.22, "#6f8478", "#465a4c"),
+  }) : poster(backdrop(look, i, road), car(look, build.maker === "STI" || look.scoop === true), "translate(0 -4)");
   writeFileSync(new URL(`../images/${build.image}`, import.meta.url), svg);
 }
