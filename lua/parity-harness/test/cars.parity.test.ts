@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
 import { edgeFade, sampleHeight, surfaceBand } from "../../../calgary-gta/terrain/terrain.ts";
+import { aftermarketCars } from "../../../calgary-gta/vehicles/aftermarket-cars.ts";
 import { behemothRalliart } from "../../../calgary-gta/vehicles/behemoth-ralliart.ts";
 import { jdmMarketplace } from "../../../calgary-gta/vehicles/jdm-marketplace.ts";
 import { stiNismoBuilds } from "../../../calgary-gta/vehicles/sti-nismo.ts";
@@ -10,7 +11,7 @@ import { stiNismoBuilds } from "../../../calgary-gta/vehicles/sti-nismo.ts";
 const root = new URL("../../../", import.meta.url);
 const read = (path: string) => readFileSync(new URL(path, root), "utf8");
 
-for (const [file, listings] of [["sti-nismo", stiNismoBuilds], ["behemoth-ralliart", behemothRalliart]] as const) {
+for (const [file, listings] of [["sti-nismo", stiNismoBuilds], ["behemoth-ralliart", behemothRalliart], ["aftermarket-cars", aftermarketCars]] as const) {
   test(`${file}.lua and ${file}.ts hold the same cars`, () => {
     const rows = read(`calgary-gta/vehicles/${file}.lua`).match(/^ {2}\{.*\},$/gm) ?? [];
     const lua = rows.map((row) => JSON.parse(row.trim().slice(0, -1).replace(/(\w+) = /g, '"$1": ')));
@@ -21,7 +22,7 @@ for (const [file, listings] of [["sti-nismo", stiNismoBuilds], ["behemoth-rallia
 test("every car has its poster and road, builds have a sheet, and no model is listed twice", () => {
   const roads = JSON.parse(read("calgary-gta/map/roads-map.json"));
   const sheets = read("behemoth/STI-NISMO.md");
-  const cars = [...behemothRalliart, ...stiNismoBuilds];
+  const cars = [...behemothRalliart, ...stiNismoBuilds, ...aftermarketCars];
   const models = cars.map((car) => car.model);
   const eight = (list: readonly { model: string; name: string; class: string }[]) =>
     list.filter((car) => car.class === "behemoth").map((car) => [car.model, car.name]);
