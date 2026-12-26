@@ -64,6 +64,7 @@ export class Ledger {
   #now: () => number;
   #fd: number | undefined;
   #store: LedgerStore | undefined;
+  #onSaved: ((recorded: Recorded) => void) | undefined;
   #pending: Promise<void> = Promise.resolve();
   #broken = false;
   #lastHmac = GENESIS;
@@ -75,13 +76,14 @@ export class Ledger {
 
   /**
    * Omit `file` and `store` for an in-memory ledger (tests, demo). With a `store`, pass the lines it
-   * already holds as `lines`, oldest first.
+   * already holds as `lines`, oldest first. `onSaved` runs once per new entry, after it is saved.
    */
-  constructor(options: { secret: string; file?: string; store?: LedgerStore; lines?: readonly string[]; now?: () => number }) {
+  constructor(options: { secret: string; file?: string; store?: LedgerStore; lines?: readonly string[]; now?: () => number; onSaved?: (recorded: Recorded) => void }) {
     if (options.secret.length < 32) throw new Error("ledger secret must be at least 32 characters");
     if (options.file && options.store) throw new Error("use a ledger file or a store, not both");
     this.#secret = options.secret;
     this.#now = options.now ?? Date.now;
+    this.#onSaved = options.onSaved;
     if (options.store) {
       this.#loadLines(options.lines ?? []);
       this.#store = options.store;
@@ -112,6 +114,8 @@ export class Ledger {
   isFrozen(player: string): boolean { return this.#accounts.get(player)?.frozen ?? false; }
   netSold(itemId: string): number { return this.#netSold.get(itemId) ?? 0; }
   find(player: string, key: string): Recorded | undefined { return this.#accounts.get(player)?.records.get(key); }
+  /** Every entry for one player, oldest first. */
+  history(player: string): Recorded[] { return [...(this.#accounts.get(player)?.records.values() ?? [])]; }
   earnedToday(player: string): number { return this.#accounts.get(player)?.earned.get(utcDay(this.#now())) ?? 0; }
   wallet(player: string): string | undefined { return this.#accounts.get(player)?.wallet; }
   /** Cash-outs that are neither confirmed paid nor refunded. */
@@ -150,7 +154,11 @@ export class Ledger {
       this.#pending = this.#pending.then(() => store.append(entry.nonce, line));
       this.#pending.catch(() => { this.#broken = true; });
     }
-    return this.#apply(entry);
+    const recorded = this.#apply(entry);
+    const onSaved = this.#onSaved;
+    // A failed write is reported through durable(), and a failing listener must not undo a saved trade.
+    if (onSaved) this.#pending.then(() => onSaved(recorded)).catch(() => {});
+    return recorded;
   }
 
   /** Resolves once every entry appended so far is saved in the store. Rejects if a store write failed. */

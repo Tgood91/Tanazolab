@@ -1,5 +1,6 @@
 // service.ts — server-side marketplace. Clients send intent (item, quantity, key); price, stock,
 // balance and ownership are all decided here from the catalog and the ledger.
+import { recentActivity, type Activity } from "./activity.ts";
 import { Ledger, type LedgerReason, type Recorded } from "./ledger.ts";
 import { pageCatalog, quotePurchase, quoteSale, type CatalogFilters, type MarketItem } from "./marketplace.ts";
 
@@ -79,6 +80,9 @@ export class MarketplaceService {
       frozen: this.#ledger.isFrozen(player),
     };
   }
+
+  /** The player's latest entries, newest first. */
+  activity(player: string): Activity[] { return recentActivity(this.#ledger, player); }
 
   /** Units left, or undefined when the item is unlimited. */
   stockLeft(itemId: string): number | undefined {
