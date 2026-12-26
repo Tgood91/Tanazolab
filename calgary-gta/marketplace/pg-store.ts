@@ -5,7 +5,7 @@
 import pg from "pg";
 import type { LedgerStore } from "./ledger.ts";
 
-export type PgLedger = { lines: string[]; store: LedgerStore; close(): Promise<void> };
+export type PgLedger = { lines: string[]; store: LedgerStore; ping(timeoutMs?: number): Promise<boolean>; close(): Promise<void> };
 
 export async function openPgLedger(connectionString: string, table = "silver_ledger"): Promise<PgLedger> {
   if (!/^[a-z_][a-z0-9_]*$/.test(table)) throw new Error("invalid ledger table name");
@@ -21,6 +21,11 @@ export async function openPgLedger(connectionString: string, table = "silver_led
       async append(nonce, line) {
         await pool.query(`insert into ${table} (nonce, line) values ($1, $2)`, [nonce, line]);
       },
+    },
+    /** True if the database answers a trivial query within the time limit. Never throws. */
+    ping(timeoutMs = 2000) {
+      const late = new Promise<boolean>((resolve) => { setTimeout(resolve, timeoutMs, false).unref(); });
+      return Promise.race([pool.query("select 1").then(() => true, () => false), late]);
     },
     close: () => pool.end(),
   };

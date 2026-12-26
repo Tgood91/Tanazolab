@@ -210,3 +210,28 @@ test("HTTP API ignores client-sent price and player", async () => {
     server.close();
   }
 });
+
+test("/healthz answers with the server's state, and without a session", async () => {
+  const ledger = new Ledger({ secret });
+  const service = setup({ ledger });
+  assert.equal(ledger.entries, 1);
+  const server = createMarketplaceServer(service, secret, undefined, undefined, undefined, async () => ({ status: "ok", ledger: { entries: ledger.entries } }));
+  const bare = createMarketplaceServer(service, secret);
+  await Promise.all([server, bare].map((s) => new Promise<void>((resolve) => s.listen(0, "127.0.0.1", resolve))));
+  const at = (s: typeof server) => `http://127.0.0.1:${(s.address() as AddressInfo).port}/healthz`;
+  try {
+    const response = await fetch(at(server));
+    assert.equal(response.status, 200);
+    const body = await response.json();
+    assert.equal(body.ok, true);
+    assert.equal(body.status, "ok");
+    assert.deepEqual(body.ledger, { entries: 1 });
+    assert.equal(typeof body.uptimeSeconds, "number");
+    const plain = await fetch(at(bare));
+    assert.equal(plain.status, 200);
+    assert.deepEqual(Object.keys(await plain.json()).sort(), ["ok", "uptimeSeconds"]);
+    assert.equal((await fetch(at(server), { method: "POST" })).status, 404);
+  } finally {
+    await Promise.all([server, bare].map((s) => new Promise((resolve) => s.close(resolve))));
+  }
+});
