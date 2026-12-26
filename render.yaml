@@ -1,7 +1,8 @@
 # Render Blueprint for the Calgary GTA marketplace (Base Sepolia, test money only).
-# Render makes both secrets itself, so no key is ever typed, pasted or committed.
+# Render makes both secrets itself, so no signing key is ever typed, pasted or committed.
 # Variables not listed here keep the values set in the Render dashboard.
 databases:
+  # The ledger's old home, kept as a backup until the move to Neon is checked.
   - name: calgary-gta-ledger
     plan: free # Expires 30 days after it is created unless upgraded.
     region: oregon
@@ -23,10 +24,10 @@ services:
       # Signs the ledger and shop sessions. Changing it makes the saved ledger unreadable.
       - key: MARKETPLACE_SECRET
         generateValue: true
+      # The Silver ledger, in Neon. Typed into the Render dashboard by hand, never committed. Copy the old
+      # ledger across before changing it: the server treats an empty database as a brand new ledger.
       - key: DATABASE_URL
-        fromDatabase:
-          name: calgary-gta-ledger
-          property: connectionString
+        sync: false
       - key: CASHOUT_CONTRACT
         value: "0x77Ddf76EBC946Ac570701FcE04d73caD463afa3c"
       - key: CASHOUT_RPC_URL
