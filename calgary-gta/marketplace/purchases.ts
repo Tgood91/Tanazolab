@@ -29,6 +29,8 @@ export interface MarketChain {
 /** One wallet is one player. Two players sharing a wallet would both be handed its items. */
 export const walletPlayer = (wallet: string) => `w_${wallet.toLowerCase()}`;
 const WALLET_PLAYER = /^w_(0x[0-9a-f]{40})$/;
+/** The wallet behind a wallet player, or undefined for any other player. */
+export const walletOf = (player: string): string | undefined => WALLET_PLAYER.exec(player)?.[1];
 
 export class PurchaseDelivery {
   #ledger: Ledger;

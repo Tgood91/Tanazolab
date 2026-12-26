@@ -111,6 +111,7 @@
   <label for="fund">Add test USDC to the payout reserve. You can take it back only while the escrow is paused.</label>
   <div class="row"><div><input id="fund" inputmode="decimal" value="10"></div><button id="fundGo">Add to reserve</button></div>
   <label for="signer">Signer address. Use a wallet made only for this. Replacing it cancels unclaimed cash-outs. Now: <code id="signerNow"></code></label>
+  <p id="signerWaiting" hidden><b>Cash-outs are waiting for you.</b> This server made its own signer and filled in its address below. Press Set signer to approve it.</p>
   <div class="row"><div><input id="signer" placeholder="0x…" autocomplete="off" spellcheck="false"></div><button id="signerGo">Set signer</button></div>
 </section>
 
@@ -327,6 +328,9 @@ function render() {
   if (!info) return;
   $('revenue').textContent = usd(info.revenue); $('reserve').textContent = usd(info.reserve);
   $('escrow').textContent = info.escrow; $('market').textContent = info.market; $('signerNow').textContent = info.signer;
+  $('signerWaiting').hidden = !info.pendingSigner;
+  if (info.pendingSigner && !$('signer').value) $('signer').value = info.pendingSigner;
+  $('cashOff').textContent = info.pendingSigner ? 'Cash-outs start once the owner approves this server\'s signer.' : 'Cash-outs are switched off on this server.';
   $('silver').textContent = account.balance.toLocaleString('en');
   $('usdc').textContent = usdcHeld === null ? '–' : usd(usdcHeld);
   const owned = Object.entries(account.inventory);

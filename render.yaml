@@ -1,0 +1,36 @@
+# Render Blueprint for the Calgary GTA marketplace (Base Sepolia, test money only).
+# Render makes both secrets itself, so no key is ever typed, pasted or committed.
+# Variables not listed here keep the values set in the Render dashboard.
+databases:
+  - name: calgary-gta-ledger
+    plan: free # Expires 30 days after it is created unless upgraded.
+    region: oregon
+    ipAllowList: [] # Only services in the same Render workspace can connect.
+
+services:
+  - type: web
+    name: calgary-gta-marketplace
+    runtime: node
+    plan: free
+    region: oregon
+    branch: main
+    rootDir: calgary-gta
+    buildCommand: cd marketplace && npm ci
+    startCommand: node marketplace/server.ts
+    healthCheckPath: /
+    autoDeployTrigger: commit
+    envVars:
+      # Signs the ledger and shop sessions. Changing it makes the saved ledger unreadable.
+      - key: MARKETPLACE_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: calgary-gta-ledger
+          property: connectionString
+      - key: CASHOUT_CONTRACT
+        value: "0x77Ddf76EBC946Ac570701FcE04d73caD463afa3c"
+      - key: CASHOUT_RPC_URL
+        value: https://sepolia.base.org
+      # The escrow's owner approves this key's address once, on /testnet. Changing it means approving again.
+      - key: CASHOUT_SIGNER_KEY
+        generateValue: true

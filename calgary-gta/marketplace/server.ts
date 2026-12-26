@@ -6,14 +6,15 @@
 //   Testnet market page at /testnet (Base Sepolia; run `npm ci` here first): also set MARKET_CONTRACT and
 //   MARKET_RPC_URL. GAME_ORIGIN (e.g. https://game.example) lets the game at that address sign wallets in too.
 //   Cash-outs (Base Sepolia; run `npm ci` here first): also set CASHOUT_CONTRACT, CASHOUT_RPC_URL and
-//   CASHOUT_SIGNER_KEY_FILE.
+//   CASHOUT_SIGNER_KEY (or CASHOUT_SIGNER_KEY_FILE). Until the escrow's owner approves that key's address on
+//   /testnet, the server runs with cash-outs off and checks again every 30 seconds.
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { CashOutService, type CashOutIntent } from "./cashout.ts";
 import { Ledger } from "./ledger.ts";
-import { walletPlayer, type MarketChain, type MarketSnapshot, type PurchaseDelivery } from "./purchases.ts";
+import { walletOf, walletPlayer, type MarketChain, type MarketSnapshot, type PurchaseDelivery } from "./purchases.ts";
 import { MarketplaceService, type TradeIntent } from "./service.ts";
 import { aftermarketCars } from "../vehicles/aftermarket-cars.ts";
 import { behemothRalliart } from "../vehicles/behemoth-ralliart.ts";
@@ -33,6 +34,8 @@ export type TestnetMarket = {
   /** The one other site allowed to sign wallets in and collect their items. */
   gameOrigin?: string;
 };
+/** Cash-outs that may start later: `waitingFor` is the signer address the escrow's owner still has to approve. */
+export type CashOutSwitch = { service?: CashOutService; waitingFor?: string };
 /** All the game may call. Trading and cash-outs stay on this site. */
 const GAME_ROUTES = new Set(["/api/wallet/challenge", "/api/wallet/login", "/api/deliver"]);
 
@@ -79,7 +82,7 @@ async function readIntent(req: IncomingMessage, limit = MAX_BODY): Promise<Recor
 
 /** `durable` resolves once the ledger is saved; with it, no reply is sent before the entry it reports is stored. */
 export function createMarketplaceServer(
-  service: MarketplaceService, secret: string, cashOuts?: CashOutService, testnet?: TestnetMarket, durable?: () => Promise<void>,
+  service: MarketplaceService, secret: string, cashOutSource?: CashOutService | CashOutSwitch, testnet?: TestnetMarket, durable?: () => Promise<void>,
 ) {
   function send(res: ServerResponse, status: number, body: unknown): Promise<void> | void {
     if (!durable) return sendNow(res, status, body);
@@ -88,6 +91,9 @@ export function createMarketplaceServer(
       if (!res.headersSent) sendNow(res, 503, { ok: false, reason: "ledger_unavailable" });
     });
   }
+
+  const liveCashOuts = () => (cashOutSource instanceof CashOutService ? cashOutSource : cashOutSource?.service);
+  const waitingFor = () => (cashOutSource instanceof CashOutService ? undefined : cashOutSource?.waitingFor);
 
   let cached: { at: number; snapshot: Promise<MarketSnapshot> } | undefined;
   /** Everyone looking at the page shares one chain read every few seconds. */
@@ -103,6 +109,7 @@ export function createMarketplaceServer(
   /** The testnet page and its API. Returns false if the route is not one of them. */
   async function handleTestnet(market: TestnetMarket, route: string, req: IncomingMessage, res: ServerResponse): Promise<boolean> {
     const { chain, login, purchases, gameOrigin } = market;
+    const cashOuts = liveCashOuts();
     const [method, path] = route.split(" ");
     const fromGame = gameOrigin !== undefined && req.headers.origin === gameOrigin && GAME_ROUTES.has(path);
     if (fromGame) {
@@ -128,7 +135,7 @@ export function createMarketplaceServer(
       const { listings: onChain, ...state } = await snapshot(chain);
       send(res, 200, {
         ok: true, chainId: chain.chainId, market: chain.contract, escrow: chain.escrow, usdc: chain.usdc, ...state,
-        cashOuts: cashOuts !== undefined, testSilver: TESTNET_SILVER,
+        cashOuts: cashOuts !== undefined, pendingSigner: waitingFor(), testSilver: TESTNET_SILVER,
         items: listings.map((item, i) => {
           const id = (item.id || item.model)!;
           return { id, name: item.name, image: item.image, price: item.price, stock: item.stock, perPlayer: item.perPlayer, hash: chain.itemHash(id), listing: onChain[i] };
@@ -213,6 +220,7 @@ export function createMarketplaceServer(
 
     if (testnet && await handleTestnet(testnet, route, req, res)) return;
 
+    const cashOuts = liveCashOuts();
     const isTrade = route === "POST /api/buy" || route === "POST /api/sell";
     const isCashOut = cashOuts !== undefined && url.pathname === "/api/cashout" && /^(GET|POST) /.test(route);
     if (!isTrade && !isCashOut && route !== "GET /api/account") return send(res, 404, { ok: false, reason: "not_found" });
@@ -226,6 +234,9 @@ export function createMarketplaceServer(
     const intent = await readIntent(req);
     if (!intent) return send(res, 400, { ok: false, reason: "invalid_body" });
     if (isCashOut) {
+      // Someone who signed in before cash-outs started has no wallet linked yet. Their player id is the wallet they proved.
+      const wallet = walletOf(player);
+      if (wallet) cashOuts.linkWallet(player, wallet, "wallet:login");
       const outcome = await cashOuts.request(player, intent as CashOutIntent);
       return send(res, outcome.ok ? 200 : 409, outcome);
     }
@@ -247,12 +258,13 @@ if (import.meta.main) {
   const secret = demo ? randomBytes(32).toString("hex") : process.env.MARKETPLACE_SECRET;
   const file = demo ? undefined : process.env.MARKETPLACE_LEDGER;
   const databaseUrl = demo ? undefined : process.env.DATABASE_URL;
-  if (!secret || (!demo && !file && !databaseUrl) || (file && databaseUrl)) {
-    console.error("Set MARKETPLACE_SECRET (32+ characters) and one of MARKETPLACE_LEDGER or DATABASE_URL, or pass --demo.");
+  if (!secret || (!demo && !file && !databaseUrl)) {
+    console.error("Set MARKETPLACE_SECRET (32+ characters) and DATABASE_URL or MARKETPLACE_LEDGER, or pass --demo.");
     process.exit(1);
   }
   let ledger: Ledger;
   if (databaseUrl) {
+    if (file) console.log("DATABASE_URL is set, so MARKETPLACE_LEDGER is ignored.");
     const { openPgLedger } = await import("./pg-store.ts");
     const saved = await openPgLedger(databaseUrl);
     const store = {
@@ -270,22 +282,37 @@ if (import.meta.main) {
   }
   const service = new MarketplaceService({ catalog: listings, ledger });
 
-  const { CASHOUT_CONTRACT: contract, CASHOUT_RPC_URL: rpcUrl, CASHOUT_SIGNER_KEY_FILE: keyFile } = process.env;
-  let cashOuts: CashOutService | undefined;
-  if (!demo && (contract || rpcUrl || keyFile)) {
-    if (!contract || !rpcUrl || !keyFile) {
-      console.error("Cash-outs need CASHOUT_CONTRACT, CASHOUT_RPC_URL and CASHOUT_SIGNER_KEY_FILE together.");
+  const { CASHOUT_CONTRACT: contract, CASHOUT_RPC_URL: rpcUrl, CASHOUT_SIGNER_KEY: envKey, CASHOUT_SIGNER_KEY_FILE: keyFile } = process.env;
+  const cashOuts: CashOutSwitch = {};
+  if (!demo && (contract || rpcUrl || envKey || keyFile)) {
+    if (!contract || !rpcUrl || !(envKey || keyFile)) {
+      console.error("Cash-outs need CASHOUT_CONTRACT, CASHOUT_RPC_URL and CASHOUT_SIGNER_KEY (or CASHOUT_SIGNER_KEY_FILE) together.");
       process.exit(1);
     }
-    const { connectCashOutChain } = await import("./chain.ts");
-    const chain = await connectCashOutChain({ contract, rpcUrl, privateKey: readFileSync(keyFile, "utf8").trim() });
-    cashOuts = new CashOutService({ ledger, chain });
-    const settle = () => cashOuts!.settle().then(
-      ({ failed }) => failed && console.error(`${failed} cash-outs could not be checked; retrying`),
-      (error) => console.error("cash-out settlement failed; retrying", error),
-    );
-    void settle();
-    setInterval(settle, 60_000);
+    const { connectCashOutChain, SignerNotApproved } = await import("./chain.ts");
+    const privateKey = envKey || readFileSync(keyFile!, "utf8");
+    const start = async () => {
+      const service = new CashOutService({ ledger, chain: await connectCashOutChain({ contract, rpcUrl, privateKey }) });
+      const settle = () => service.settle().then(
+        ({ failed }) => failed && console.error(`${failed} cash-outs could not be checked; retrying`),
+        (error) => console.error("cash-out settlement failed; retrying", error),
+      );
+      void settle();
+      setInterval(settle, 60_000);
+      cashOuts.service = service;
+      cashOuts.waitingFor = undefined;
+      console.log("cash-outs are on");
+    };
+    const retry = () => setTimeout(() => start().catch((error) => {
+      if (!(error instanceof SignerNotApproved)) console.error("cash-outs could not start; retrying", error);
+      retry();
+    }), 30_000);
+    await start().catch((error) => {
+      if (!(error instanceof SignerNotApproved)) throw error;
+      cashOuts.waitingFor = error.signer;
+      console.log(`cash-outs are off until the escrow's owner approves signer ${error.signer} on /testnet`);
+      retry();
+    });
   }
 
   const { MARKET_CONTRACT: market, MARKET_RPC_URL: marketRpc, GAME_ORIGIN: gameOrigin } = process.env;

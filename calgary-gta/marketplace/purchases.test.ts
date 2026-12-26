@@ -7,7 +7,8 @@ import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
 import { verifyMessage } from "viem";
 import { Ledger } from "./ledger.ts";
 import { PurchaseDelivery, walletPlayer, type MarketChain } from "./purchases.ts";
-import { createMarketplaceServer, mintSession, TESTNET_SILVER } from "./server.ts";
+import { parseSignerKey } from "./chain.ts";
+import { createMarketplaceServer, mintSession, TESTNET_SILVER, type CashOutSwitch } from "./server.ts";
 import { MarketplaceService } from "./service.ts";
 import { CashOutService } from "./cashout.ts";
 import { WalletLogin } from "./wallet-login.ts";
@@ -183,5 +184,44 @@ test("HTTP: without the testnet market none of its routes exist", async (t) => {
   const base = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
   for (const [method, path] of [["GET", "/testnet"], ["GET", "/api/testnet"], ["POST", "/api/wallet/login"], ["POST", "/api/deliver"], ["POST", "/api/testnet/silver"]]) {
     assert.equal((await fetch(base + path, { method })).status, 404, path);
+  }
+});
+
+test("HTTP: cash-outs switch on once the signer is approved, even for a player already signed in", async (t) => {
+  const ledger = new Ledger({ secret });
+  const chain = fakeChain({});
+  const later: CashOutSwitch = { waitingFor: "0xNewSigner" };
+  const server = createMarketplaceServer(new MarketplaceService({ catalog, ledger }), secret, later,
+    { chain, login: new WalletLogin(chain), purchases: new PurchaseDelivery({ ledger, chain, catalog }) });
+  await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
+  t.after(() => server.close());
+  const base = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
+  const info = async () => await (await fetch(`${base}/api/testnet`)).json() as any;
+  const wallet = `0x${"ab".repeat(20)}`;
+  const headers = { authorization: `Bearer ${mintSession(secret, walletPlayer(wallet))}` };
+  const post = (path: string, body: unknown) => fetch(base + path, { method: "POST", headers, body: JSON.stringify(body) });
+
+  assert.equal((await info()).cashOuts, false);
+  assert.equal((await info()).pendingSigner, "0xNewSigner");
+  assert.equal((await post("/api/cashout", { silver: 200, idempotencyKey: "cash-0001" })).status, 404);
+
+  later.service = new CashOutService({ ledger, chain: {
+    chainId: 84532, contract: "0xEscrow", sign: async () => "0x00", nonceUsed: async () => false, finalizedBlock: async () => ({ number: 0n, timestamp: 0 }),
+  } });
+  later.waitingFor = undefined;
+  assert.equal((await info()).cashOuts, true);
+  assert.equal((await info()).pendingSigner, undefined);
+  assert.equal((await post("/api/testnet/silver", {})).status, 200);
+  const cashed = await (await post("/api/cashout", { silver: 200, idempotencyKey: "cash-0002" })).json() as any;
+  assert.equal(cashed.ok, true);
+  assert.equal(cashed.claim.player, wallet);
+});
+
+test("a signer key may be 0x hex or the base64 Render generates, and nothing else", () => {
+  const hex = `0x${"0f".repeat(32)}`;
+  assert.equal(parseSignerKey(`${hex}\n`), hex);
+  assert.equal(parseSignerKey(Buffer.from("0f".repeat(32), "hex").toString("base64")), hex);
+  for (const bad of ["", "0x12", "0f".repeat(32), Buffer.alloc(31).toString("base64"), Buffer.alloc(33).toString("base64")]) {
+    assert.throws(() => parseSignerKey(bad), /signer key must be/);
   }
 });
