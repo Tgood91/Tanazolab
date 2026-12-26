@@ -269,10 +269,14 @@ const buy = (item) => act(async () => {
   log(`Paid, but not delivered yet. It will arrive when you press "Check for deliveries" or sign in again.\nPayment: ${EXPLORER}${hash}`);
 });
 
-const redeem = async ({ claim: c, signature, contract, silver }) => {
+const claimData = ({ claim: c, signature }) => {
   const sig = signature.slice(2), size = sig.length / 2;
-  const hash = await send(`Claim ${usd(c.usdcMicro)}`, contract, CALL.claim + word(c.player) + hex(c.silverAmount) + hex(c.usdcMicro) + hex(c.nonce) + hex(c.expiry)
-    + hex(192) + hex(size) + sig.padEnd(Math.ceil(size / 32) * 64, '0'));
+  return CALL.claim + word(c.player) + hex(c.silverAmount) + hex(c.usdcMicro) + hex(c.nonce) + hex(c.expiry)
+    + hex(192) + hex(size) + sig.padEnd(Math.ceil(size / 32) * 64, '0');
+};
+const redeem = async (ticket) => {
+  const { claim: c, contract, silver } = ticket;
+  const hash = await send(`Claim ${usd(c.usdcMicro)}`, contract, claimData(ticket));
   sent.add(c.nonce);
   await wait(4500);
   log(`Paid ${usd(c.usdcMicro)} for ${silver} Silver.\n${EXPLORER}${hash}`);
@@ -314,6 +318,33 @@ function fillForm() {
   $('price').value = now.active ? now.price : item.price || '';
   $('stock').value = now.active ? now.stock : item.stock || 15;
   $('limit').value = now.active ? now.perPlayer : item.perPlayer || 0;
+}
+
+const opened = new Set(); // claims whose details are open, kept across redraws
+/** The claim's values, for sending it from a block explorer. Safe to show: a claim can only pay its own player. */
+function manualClaim(c) {
+  const box = document.createElement('details'), title = document.createElement('summary'), help = document.createElement('p');
+  box.open = opened.has(c.claim.nonce);
+  box.ontoggle = () => { box.open ? opened.add(c.claim.nonce) : opened.delete(c.claim.nonce); };
+  title.textContent = 'Claim from a block explorer instead';
+  help.className = 'dim';
+  const link = document.createElement('a');
+  link.href = `https://base-sepolia.blockscout.com/address/${c.contract}?tab=write_contract`;
+  link.target = '_blank'; link.rel = 'noopener'; link.textContent = 'Open the escrow on Blockscout';
+  help.append(link, ', choose claim, copy each value into the field with the same name, and send it on Base Sepolia.');
+  box.append(title, help);
+  const values = { ...c.claim, signature: c.signature, 'raw data (only if your wallet sends hex data to the escrow)': claimData(c) };
+  for (const [name, value] of Object.entries(values)) {
+    const label = document.createElement('label'), line = document.createElement('div'), field = document.createElement('div'), input = document.createElement('input');
+    label.textContent = name; line.className = 'row';
+    input.readOnly = true; input.value = value; input.onfocus = () => input.select();
+    label.append(input); field.append(label);
+    line.append(field, button('Copy', async () => {
+      try { await navigator.clipboard.writeText(value); log('Copied.'); } catch { input.focus(); log('Press and hold to copy the selected value.'); }
+    }, false, true));
+    box.append(line);
+  }
+  return box;
 }
 
 function button(text, onclick, off, quiet) {
@@ -363,8 +394,11 @@ function render() {
     const text = document.createElement('div');
     text.textContent = `${c.silver} Silver → ${usd(c.claim.usdcMicro)}: ` + (done ? 'paid, being finalised' : c.status === 'ready' ? `claim before ${new Date(c.claim.expiry * 1000).toLocaleTimeString()}` : 'expired, Silver coming back soon');
     row.append(text);
-    if (!done && c.signature) row.append(button('Claim', act(() => redeem(c)), !ready));
-    return row;
+    if (done || !c.signature) return row;
+    row.append(button('Claim', act(() => redeem(c)), !ready));
+    const box = document.createElement('div');
+    box.append(row, manualClaim(c));
+    return box;
   }));
 
   const isOwner = !!session && same(me, info.owner);
