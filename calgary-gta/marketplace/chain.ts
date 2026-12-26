@@ -24,21 +24,37 @@ const types = {
   ],
 } as const;
 
-/** Refuses to start unless the RPC is Base Sepolia and the contract trusts this signer key. */
+/** The contract names another signer. Its owner has to approve `signer` before cash-outs can work. */
+export class SignerNotApproved extends Error {
+  readonly signer: string;
+  constructor(signer: string) {
+    super(`the contract does not trust this signer key (${signer})`);
+    this.signer = signer;
+  }
+}
+
+/** Accepts a 0x private key, or the base64 of 32 random bytes, which is what Render generates for a secret. */
+export function parseSignerKey(text: string): string {
+  const key = text.trim();
+  if (/^0x[0-9a-fA-F]{64}$/.test(key)) return key;
+  if (/^[A-Za-z0-9+/]{43}=$/.test(key)) return `0x${Buffer.from(key, "base64").toString("hex")}`;
+  throw new Error("the signer key must be one 0x private key, or 32 random bytes in base64");
+}
+
+/** Fails unless the RPC is Base Sepolia and the contract trusts this signer key (SignerNotApproved if not). */
 export async function connectCashOutChain(options: {
   contract: string;
   rpcUrl: string;
   privateKey: string;
 }): Promise<CashOutChain> {
   const contract = getAddress(options.contract);
-  if (!/^0x[0-9a-fA-F]{64}$/.test(options.privateKey)) throw new Error("signer key file must hold one 0x private key");
-  const account = privateKeyToAccount(options.privateKey as Hex);
+  const account = privateKeyToAccount(parseSignerKey(options.privateKey) as Hex);
   const client = createPublicClient({ chain: baseSepolia, transport: http(options.rpcUrl) });
 
   const chainId = await client.getChainId();
   if (chainId !== baseSepolia.id) throw new Error(`cash-outs run on Base Sepolia only, but the RPC is chain ${chainId}`);
   const signer = await client.readContract({ address: contract, abi, functionName: "signer" });
-  if (!isAddressEqual(signer, account.address)) throw new Error("the contract does not trust this signer key");
+  if (!isAddressEqual(signer, account.address)) throw new SignerNotApproved(account.address);
 
   // SilverEscrow and SilverCashOut take the same claim but sign under different names.
   const name = (await client.readContract({ address: contract, abi, functionName: "eip712Domain" }))[1];
