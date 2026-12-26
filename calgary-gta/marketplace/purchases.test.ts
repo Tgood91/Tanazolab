@@ -225,3 +225,28 @@ test("a signer key may be 0x hex or the base64 Render generates, and nothing els
     assert.throws(() => parseSignerKey(bad), /signer key must be/);
   }
 });
+
+test("HTTP: only the owner can mint test Silver, only to themselves, within the daily cap", async (t) => {
+  const ledger = new Ledger({ secret });
+  const owner = `0x${"ab".repeat(20)}`;
+  const plain = fakeChain({});
+  const chain: MarketChain = { ...plain, snapshot: async (ids) => ({ ...await plain.snapshot(ids), owner: `0x${"AB".repeat(20)}` }) };
+  const server = createMarketplaceServer(new MarketplaceService({ catalog, ledger }), secret, undefined,
+    { chain, login: new WalletLogin(chain), purchases: new PurchaseDelivery({ ledger, chain, catalog }) });
+  await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
+  t.after(() => server.close());
+  const base = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
+  const mint = (body: unknown, player?: string) => fetch(`${base}/api/testnet/mint`, {
+    method: "POST", body: JSON.stringify(body), headers: player ? { authorization: `Bearer ${mintSession(secret, player)}` } : {},
+  }).then((res) => res.status);
+  const ask = { silver: 10_000, idempotencyKey: "mint-0001" };
+  assert.equal(await mint(ask), 401);
+  assert.equal(await mint(ask, "ana"), 401);
+  assert.equal(await mint(ask, walletPlayer(`0x${"cd".repeat(20)}`)), 403);
+  assert.equal(await mint(ask, walletPlayer(owner)), 200);
+  assert.equal(await mint(ask, walletPlayer(owner)), 200, "a retry returns the first receipt");
+  assert.equal(ledger.balance(walletPlayer(owner)), 10_000);
+  assert.equal(await mint({ silver: 40_001, idempotencyKey: "mint-0002" }, walletPlayer(owner)), 409);
+  assert.equal(await mint({ silver: -5, idempotencyKey: "mint-0003" }, walletPlayer(owner)), 409);
+  assert.equal(await mint({ silver: 5 }, walletPlayer(owner)), 409);
+});

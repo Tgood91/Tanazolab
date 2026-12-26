@@ -162,6 +162,17 @@ export function createMarketplaceServer(
       send(res, 200, { ok: true, player, session: mintSession(secret, player) });
       return true;
     }
+    if (route === "POST /api/testnet/mint") {
+      // Test Silver for the owner's own wallet only. The daily earn cap still applies.
+      const player = sessionPlayer(req), wallet = player && walletOf(player);
+      if (!wallet) { send(res, 401, { ok: false, reason: "unauthorized" }); return true; }
+      if ((await snapshot(chain)).owner.toLowerCase() !== wallet) { send(res, 403, { ok: false, reason: "owner_only" }); return true; }
+      const body = await readIntent(req);
+      const result = typeof body?.idempotencyKey === "string"
+        ? service.credit(player, body.silver as number, "owner mint", body.idempotencyKey) : { ok: false as const, reason: "invalid_idempotency_key" };
+      send(res, result.ok ? 200 : 409, result);
+      return true;
+    }
     if (route !== "POST /api/deliver" && !(cashOuts && route === "POST /api/testnet/silver")) return false;
     const player = sessionPlayer(req);
     if (!player) send(res, 401, { ok: false, reason: "unauthorized" });
