@@ -113,6 +113,8 @@ export class Ledger {
   }
   isFrozen(player: string): boolean { return this.#accounts.get(player)?.frozen ?? false; }
   netSold(itemId: string): number { return this.#netSold.get(itemId) ?? 0; }
+  /** How many entries the ledger holds (entries are numbered from 1). */
+  get entries(): number { return this.#nonce; }
   find(player: string, key: string): Recorded | undefined { return this.#accounts.get(player)?.records.get(key); }
   /** Every entry for one player, oldest first. */
   history(player: string): Recorded[] { return [...(this.#accounts.get(player)?.records.values() ?? [])]; }

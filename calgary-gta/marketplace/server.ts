@@ -84,6 +84,7 @@ async function readIntent(req: IncomingMessage, limit = MAX_BODY): Promise<Recor
 /** `durable` resolves once the ledger is saved; with it, no reply is sent before the entry it reports is stored. */
 export function createMarketplaceServer(
   service: MarketplaceService, secret: string, cashOutSource?: CashOutService | CashOutSwitch, testnet?: TestnetMarket, durable?: () => Promise<void>,
+  health?: () => Promise<Record<string, unknown>>,
 ) {
   function send(res: ServerResponse, status: number, body: unknown): Promise<void> | void {
     if (!durable) return sendNow(res, status, body);
@@ -200,6 +201,10 @@ export function createMarketplaceServer(
     const url = new URL(req.url ?? "/", "http://localhost");
     const route = `${req.method} ${url.pathname}`;
 
+    // For the host's health check: answers as long as the server is up, without waiting on ledger writes
+    if (route === "GET /healthz") {
+      return sendNow(res, 200, { ok: true, uptimeSeconds: Math.round(process.uptime()), ...(health ? await health() : {}) });
+    }
     if (route === "GET /") {
       const page = await readFile(new URL("./shop.html", import.meta.url));
       res.writeHead(200, {
@@ -278,6 +283,7 @@ if (import.meta.main) {
   }
   const onSaved = (recorded: Recorded) => { const line = logLine(recorded); if (line) console.log(line); };
   let ledger: Ledger;
+  let ping: (() => Promise<boolean>) | undefined;
   if (databaseUrl) {
     if (file) console.log("DATABASE_URL is set, so MARKETPLACE_LEDGER is ignored.");
     const { openPgLedger } = await import("./pg-store.ts");
@@ -291,6 +297,7 @@ if (import.meta.main) {
       }),
     };
     ledger = new Ledger({ secret, store, lines: saved.lines, onSaved });
+    ping = () => saved.ping();
     console.log(`ledger: ${saved.lines.length} entries loaded from the database`);
   } else {
     ledger = new Ledger({ secret, file, onSaved });
@@ -350,8 +357,20 @@ if (import.meta.main) {
     }
     testnet = { chain, login: new WalletLogin(chain), purchases: new PurchaseDelivery({ ledger, chain, catalog: listings }), gameOrigin: gameOrigin || undefined };
   }
+  // /healthz: the server's state, with the database checked at most every 30 seconds
+  let checked: { at: number; up: Promise<boolean> } | undefined;
+  const health = async () => {
+    if (ping && (!checked || Date.now() - checked.at > 30_000)) checked = { at: Date.now(), up: ping() };
+    const reachable = checked ? await checked.up : undefined;
+    return {
+      status: reachable === false ? "degraded" : "ok",
+      ledger: { storage: databaseUrl ? "database" : file ? "file" : "memory", entries: ledger.entries, ...(reachable === undefined ? {} : { reachable }) },
+      cashOuts: cashOuts.service ? "on" : cashOuts.waitingFor ? "waiting" : "off",
+      testnet: testnet ? "on" : "off",
+    };
+  };
   const port = Number(process.env.PORT ?? 4030);
-  createMarketplaceServer(service, secret, cashOuts, testnet, databaseUrl ? () => ledger.durable() : undefined).listen(port, process.env.HOST ?? "127.0.0.1", () => {
+  createMarketplaceServer(service, secret, cashOuts, testnet, databaseUrl ? () => ledger.durable() : undefined, health).listen(port, process.env.HOST ?? "127.0.0.1", () => {
     console.log(`marketplace on http://localhost:${port}`);
     if (demo) {
       service.credit("demo", 20000, "demo wallet", "demo-wallet");
