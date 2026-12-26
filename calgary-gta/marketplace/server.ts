@@ -12,8 +12,9 @@ import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
+import { logLine } from "./activity.ts";
 import { CashOutService, type CashOutIntent } from "./cashout.ts";
-import { Ledger } from "./ledger.ts";
+import { Ledger, type Recorded } from "./ledger.ts";
 import { walletOf, walletPlayer, type MarketChain, type MarketSnapshot, type PurchaseDelivery } from "./purchases.ts";
 import { MarketplaceService, type TradeIntent } from "./service.ts";
 import { aftermarketCars } from "../vehicles/aftermarket-cars.ts";
@@ -234,9 +235,11 @@ export function createMarketplaceServer(
     const cashOuts = liveCashOuts();
     const isTrade = route === "POST /api/buy" || route === "POST /api/sell";
     const isCashOut = cashOuts !== undefined && url.pathname === "/api/cashout" && /^(GET|POST) /.test(route);
-    if (!isTrade && !isCashOut && route !== "GET /api/account") return send(res, 404, { ok: false, reason: "not_found" });
+    const isActivity = route === "GET /api/activity";
+    if (!isTrade && !isCashOut && !isActivity && route !== "GET /api/account") return send(res, 404, { ok: false, reason: "not_found" });
     const player = sessionPlayer(req);
     if (!player) return send(res, 401, { ok: false, reason: "unauthorized" });
+    if (isActivity) return send(res, 200, { ok: true, activity: service.activity(player) });
     if (isCashOut && req.method === "GET") {
       return send(res, 200, { ok: true, cashOuts: await cashOuts.open(player) });
     }
@@ -273,6 +276,7 @@ if (import.meta.main) {
     console.error("Set MARKETPLACE_SECRET (32+ characters) and DATABASE_URL or MARKETPLACE_LEDGER, or pass --demo.");
     process.exit(1);
   }
+  const onSaved = (recorded: Recorded) => { const line = logLine(recorded); if (line) console.log(line); };
   let ledger: Ledger;
   if (databaseUrl) {
     if (file) console.log("DATABASE_URL is set, so MARKETPLACE_LEDGER is ignored.");
@@ -286,10 +290,10 @@ if (import.meta.main) {
         throw error;
       }),
     };
-    ledger = new Ledger({ secret, store, lines: saved.lines });
+    ledger = new Ledger({ secret, store, lines: saved.lines, onSaved });
     console.log(`ledger: ${saved.lines.length} entries loaded from the database`);
   } else {
-    ledger = new Ledger({ secret, file });
+    ledger = new Ledger({ secret, file, onSaved });
   }
   const service = new MarketplaceService({ catalog: listings, ledger });
 
