@@ -1,5 +1,6 @@
 // server.ts — HTTP API and shop page for the marketplace. Node 22.18+.
 //   Demo:  node calgary-gta/marketplace/server.ts --demo
+//   Local: bash calgary-gta/start-local.sh  (file ledger in ~/.calgary-gta, nothing on-chain; --testnet adds /testnet)
 //   Real:  MARKETPLACE_SECRET=... MARKETPLACE_LEDGER=/path/ledger.jsonl node calgary-gta/marketplace/server.ts
 //   Or keep the ledger in Postgres (e.g. a free Neon database) instead of a file: set DATABASE_URL in place of
 //   MARKETPLACE_LEDGER. MARKETPLACE_SECRET must then stay the same across restarts, or the ledger won't load.

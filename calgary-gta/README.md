@@ -135,6 +135,17 @@ Value settles on-chain; play stays off-chain.
 
 ---
 
+## Run it on your own PC
+
+The marketplace server runs locally for free with Node.js 22.18 or newer (Git Bash on Windows, macOS or Linux):
+
+```bash
+bash calgary-gta/start-local.sh            # shop and Silver ledger only
+bash calgary-gta/start-local.sh --testnet  # also the read-only Base Sepolia shop at /testnet
+```
+
+The ledger and its secret are kept in `~/.calgary-gta`, outside the repo. Cash-outs stay off, and the script ignores any live-server settings (database, signer key, contracts) that happen to be in the shell. The game's own `start-local.sh` points the game at this server.
+
 ## Status
 
 **In development. Playable, 96% of the map verified, not yet released.**
