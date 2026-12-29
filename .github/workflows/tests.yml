@@ -1,0 +1,35 @@
+name: Tests
+
+on: push
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: Parity tests
+        run: node --test lua/parity-harness/test/*.test.ts
+
+      # Runs the Lua itself; the parity tests only read it as text.
+      - name: Install Lua
+        run: sudo apt-get update && sudo apt-get install -y lua5.4
+      - name: Marketplace Lua tests
+        run: lua5.4 calgary-gta/marketplace/marketplace.test.lua
+      - name: Lua builds match the golden JSON
+        working-directory: lua/parity-harness
+        run: lua5.4 src/dump-drift-builds.lua | diff - golden/drift-builds.json
+
+      # The three on-chain tests skip themselves without an RPC URL.
+      - name: Marketplace tests
+        working-directory: calgary-gta/marketplace
+        run: |
+          npm ci
+          npm test

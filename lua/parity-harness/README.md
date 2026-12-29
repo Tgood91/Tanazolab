@@ -15,8 +15,10 @@ Pipeline: Lua first -> freeze behaviour as golden JSON -> port to TS -> verify T
 - `src/harness.ts` — generic runner: feeds golden inputs, diffs outputs
 - `golden/economy.json` — frozen input/expected pairs
 - `golden/marketplace.json` — marketplace behavior contract
+- `golden/drift-builds.json` — the six drift and Cavalier builds, written by `src/dump-drift-builds.lua`
 - `test/economy.parity.test.ts` — run: `node --test test/economy.parity.test.ts`
 - `test/marketplace.parity.test.ts` — run: `node --test test/marketplace.parity.test.ts`
+- `test/drift-builds.parity.test.ts` — run: `node --test test/drift-builds.parity.test.ts`; checks the Lua and TypeScript builds against the golden
 - `src/run-lua.lua` — Lua-side runner for when lua/FiveM is available; prints JSON to compare against golden
 
 ## Adding a module
