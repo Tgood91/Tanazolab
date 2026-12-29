@@ -6,12 +6,13 @@ import { edgeFade, sampleHeight, surfaceBand } from "../../../calgary-gta/terrai
 import { aftermarketCars } from "../../../calgary-gta/vehicles/aftermarket-cars.ts";
 import { behemothRalliart } from "../../../calgary-gta/vehicles/behemoth-ralliart.ts";
 import { jdmMarketplace } from "../../../calgary-gta/vehicles/jdm-marketplace.ts";
+import { silviaS15Drift } from "../../../calgary-gta/vehicles/silvia-s15-drift.ts";
 import { stiNismoBuilds } from "../../../calgary-gta/vehicles/sti-nismo.ts";
 
 const root = new URL("../../../", import.meta.url);
 const read = (path: string) => readFileSync(new URL(path, root), "utf8");
 
-for (const [file, listings] of [["sti-nismo", stiNismoBuilds], ["behemoth-ralliart", behemothRalliart], ["aftermarket-cars", aftermarketCars]] as const) {
+for (const [file, listings] of [["sti-nismo", stiNismoBuilds], ["behemoth-ralliart", behemothRalliart], ["aftermarket-cars", aftermarketCars], ["silvia-s15-drift", silviaS15Drift]] as const) {
   test(`${file}.lua and ${file}.ts hold the same cars`, () => {
     const rows = read(`calgary-gta/vehicles/${file}.lua`).match(/^ {2}\{.*\},$/gm) ?? [];
     const lua = rows.map((row) => JSON.parse(row.trim().slice(0, -1).replace(/(\w+) = /g, '"$1": ')));
