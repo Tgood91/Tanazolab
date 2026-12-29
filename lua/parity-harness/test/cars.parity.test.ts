@@ -16,12 +16,16 @@ import { stiNismoBuilds } from "../../../calgary-gta/vehicles/sti-nismo.ts";
 
 const root = new URL("../../../", import.meta.url);
 const read = (path: string) => readFileSync(new URL(path, root), "utf8");
+const countKeys = (value: unknown): number =>
+  value && typeof value === "object" ? Object.values(value).reduce((sum: number, inner) => sum + 1 + countKeys(inner), 0) : 0;
 
 for (const [file, listings] of [["sti-nismo", stiNismoBuilds], ["behemoth-ralliart", behemothRalliart], ["aftermarket-cars", aftermarketCars], ["silvia-s15-drift", silviaS15Drift], ["skyline-er34-drift", skylineEr34Drift], ["180sx-rps13-drift", nissan180sxDrift], ["lancer-evo-vi-drift", lancerEvoViDrift], ["cavalier-z24", cavalierZ24Builds]] as const) {
   test(`${file}.lua and ${file}.ts hold the same cars`, () => {
     const rows = read(`calgary-gta/vehicles/${file}.lua`).match(/^ {2}\{.*\},$/gm) ?? [];
     const lua = rows.map((row) => JSON.parse(row.trim().slice(0, -1).replace(/(\w+) = /g, '"$1": ')));
     assert.deepStrictEqual(lua, listings);
+    // A key written twice keeps only its last value, so the row would parse to fewer keys than it has.
+    rows.forEach((row, i) => assert.equal(countKeys(lua[i]), row.match(/\w+ = /g)?.length, `${lua[i].model} repeats a key`));
   });
 }
 

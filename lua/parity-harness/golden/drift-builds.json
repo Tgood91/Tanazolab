@@ -6,6 +6,13 @@
     "class": "sports",
     "drivetrain": "RWD",
     "engine": "SR20DET 2.0 turbo I4",
+    "factory": {
+      "brakes": "4-piston front calipers, vented front discs, rear discs",
+      "frontTrackMm": 1470,
+      "rearTrackMm": 1460,
+      "tires": "205/55R16",
+      "zeroTo100S": 6.3
+    },
     "gearbox": "6-speed",
     "gears": {
       "fifth": 1,
@@ -71,6 +78,14 @@
     "class": "sports",
     "drivetrain": "RWD",
     "engine": "SR20DET 2.0 turbo I4",
+    "factory": {
+      "brakes": "Vented front discs, rear discs",
+      "frontTrackMm": 1465,
+      "rearTrackMm": 1460,
+      "tires": "205/60R15",
+      "topSpeedKmh": 180,
+      "zeroTo100S": 6.5
+    },
     "gearbox": "5-speed",
     "gears": {
       "fifth": 0.759,
@@ -133,6 +148,12 @@
     "class": "sports",
     "drivetrain": "RWD",
     "engine": "RB25DET NEO 2.5 turbo I6",
+    "factory": {
+      "brakes": "Vented front and rear discs",
+      "frontTrackMm": 1480,
+      "rearTrackMm": 1470,
+      "tires": "225/45ZR17"
+    },
     "gearbox": "5-speed",
     "gears": {
       "fifth": 0.752,
@@ -195,6 +216,14 @@
     "class": "sports",
     "drivetrain": "AWD",
     "engine": "4G63 2.0 turbo I4",
+    "factory": {
+      "brakes": "Brembo optional on the RS",
+      "frontTrackMm": 1510,
+      "rearTrackMm": 1505,
+      "tires": "205/60R15",
+      "topSpeedKmh": 180,
+      "zeroTo100S": 5.1
+    },
     "gearbox": "5-speed",
     "gears": {
       "fifth": 0.761,
@@ -259,6 +288,12 @@
     "class": "compacts",
     "drivetrain": "FWD",
     "engine": "LD9 2.4 twin-cam I4",
+    "factory": {
+      "brakes": "Front discs, 200 mm rear drums",
+      "frontTrackMm": 1463,
+      "rearTrackMm": 1433,
+      "tires": "205/55R16"
+    },
     "gearbox": "5-speed",
     "gears": {
       "fifth": 0.69,
@@ -296,6 +331,12 @@
     "class": "compacts",
     "drivetrain": "FWD",
     "engine": "LD9 2.4 twin-cam I4",
+    "factory": {
+      "brakes": "Front discs, 200 mm rear drums",
+      "frontTrackMm": 1463,
+      "rearTrackMm": 1433,
+      "tires": "205/55R16"
+    },
     "gearbox": "5-speed",
     "gears": {
       "fifth": 0.69,
