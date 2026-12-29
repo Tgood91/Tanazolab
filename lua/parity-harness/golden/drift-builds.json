@@ -61,6 +61,7 @@
       "tires": "205/55R16",
       "zeroTo100S": 6.3
     },
+    "testRoad": "Hunterview Dr NW|Huntington Hills|Calgary",
     "torqueNm": 275,
     "weightKg": 1240,
     "wheelbaseMm": 2525,
@@ -128,6 +129,7 @@
       "topSpeedKmh": 180,
       "zeroTo100S": 6.5
     },
+    "testRoad": "Hunterview Dr NW|Huntington Hills|Calgary",
     "torqueNm": 274,
     "weightKg": 1220,
     "wheelbaseMm": 2475,
@@ -192,6 +194,7 @@
       "rearTrackMm": 1470,
       "tires": "225/45ZR17"
     },
+    "testRoad": "68 Ave NW|Huntington Hills|Calgary",
     "torqueNm": 343,
     "weightKg": 1410,
     "wheelbaseMm": 2665,
@@ -260,6 +263,7 @@
       "topSpeedKmh": 180,
       "zeroTo100S": 5.1
     },
+    "testRoad": "Hunterdale Rd NW|Huntington Hills|Calgary",
     "torqueNm": 373,
     "weightKg": 1260,
     "wheelbaseMm": 2510,
@@ -267,8 +271,6 @@
   },
   {
     "available": false,
-    "badges": "Z24 rally badges",
-    "bodyKit": "Rally style with black and silver accents",
     "buildPs": 193,
     "chassis": "J-body",
     "class": "compacts",
@@ -300,8 +302,8 @@
       "rearTrackMm": 1433,
       "tires": "205/55R16"
     },
+    "testRoad": "Huntercrest Rd NW|Huntington Hills|Calgary",
     "torqueNm": 210,
-    "trim": "black and silver",
     "weightKg": 1214,
     "wheelbaseMm": 2644,
     "year": 2001
@@ -355,6 +357,7 @@
       "rearTrackMm": 1433,
       "tires": "205/55R16"
     },
+    "testRoad": "64 Ave NW|64 Ave Corridor|Calgary",
     "torqueNm": 210,
     "weightKg": 1214,
     "wheelbaseMm": 2644,
