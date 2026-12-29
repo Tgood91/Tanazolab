@@ -16,6 +16,25 @@ In-game shots from downtown Calgary. The game's code is in
 
 Map data © OpenStreetMap contributors.
 
+### Tuned builds
+
+Six cars for the in-game shop. These are renders, not in-game shots.
+
+<table>
+<tr>
+<td width="50%" align="center"><img src="calgary-gta/marketplace/images/silvia-s15-drift.jpg" alt="Nissan Silvia Spec-R S15 Drift in white/silver"><br><b>Nissan Silvia Spec-R S15</b><br>350 hp target, RWD, 2,000 Silver</td>
+<td width="50%" align="center"><img src="calgary-gta/marketplace/images/180sx-rps13-drift.jpg" alt="Nissan 180SX Type X RPS13 Drift in bronze"><br><b>Nissan 180SX Type X RPS13</b><br>300 hp target, RWD, 1,000 Silver</td>
+</tr>
+<tr>
+<td width="50%" align="center"><img src="calgary-gta/marketplace/images/skyline-er34-drift.jpg" alt="Nissan Skyline 25GT Turbo ER34 Drift in red"><br><b>Nissan Skyline 25GT Turbo ER34</b><br>400 hp target, RWD, 2,000 Silver</td>
+<td width="50%" align="center"><img src="calgary-gta/marketplace/images/lancer-evo-vi-drift.jpg" alt="Mitsubishi Lancer Evolution VI RS Drift in burgundy"><br><b>Mitsubishi Lancer Evolution VI RS</b><br>380 hp target, AWD, 2,000 Silver</td>
+</tr>
+<tr>
+<td width="50%" align="center"><img src="calgary-gta/marketplace/images/cavalier-z24-supercharged.jpg" alt="Chevrolet Cavalier Z24 Supercharged in blue"><br><b>Chevrolet Cavalier Z24 Supercharged</b><br>190 hp target, FWD, 1,000 Silver</td>
+<td width="50%" align="center"><img src="calgary-gta/marketplace/images/cavalier-z24-turbo.jpg" alt="Chevrolet Cavalier Z24 Turbo in red"><br><b>Chevrolet Cavalier Z24 Turbo</b><br>300 hp target, FWD, 1,000 Silver</td>
+</tr>
+</table>
+
 ## Folders
 - `bushido-dex/` — Bushido DEX / Dojo
 - `calgary-gta/` — Calgary GTA / GTA RP
