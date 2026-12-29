@@ -17,10 +17,11 @@
       "sixth": 0.767,
       "third": 1.541
     },
+    "image": "silvia-s15-drift.jpg",
     "maker": "Nissan",
     "model": "silvia-s15-drift",
     "name": "Nissan Silvia Spec-R S15 Drift",
-    "paint": "silver",
+    "paint": "white/silver",
     "parts": {
       "angleKit": "Cusco Drift Angle Kit front 223 463 F",
       "clutch": "NISMO Super Coppermix 3000S-RSS50-H1",
@@ -283,6 +284,7 @@
       "second": 2.02,
       "third": 1.35
     },
+    "image": "cavalier-z24-supercharged.jpg",
     "maker": "Chevrolet",
     "model": "cavalier-z24-supercharged",
     "name": "Chevrolet Cavalier Z24 Supercharged",
@@ -322,6 +324,7 @@
       "second": 2.02,
       "third": 1.35
     },
+    "image": "cavalier-z24-turbo.jpg",
     "maker": "Chevrolet",
     "model": "cavalier-z24-turbo",
     "name": "Chevrolet Cavalier Z24 Turbo",
