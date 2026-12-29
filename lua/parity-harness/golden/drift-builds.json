@@ -1,6 +1,6 @@
 [
   {
-    "available": false,
+    "available": true,
     "buildPs": 355,
     "chassis": "S15",
     "class": "sports",
@@ -48,19 +48,15 @@
       "wheels": "Enkei RPF1 18x9.5 +15 5x114.3 3798956515",
       "widebody": "Origin Labo +55 mm front D-127-FF, rear D-128-RF"
     },
+    "perPlayer": 1,
     "powerPs": 250,
+    "price": 2000,
     "section": "jdm",
     "springsKgMm": {
       "front": 8,
       "rear": 6
     },
-    "stock": {
-      "brakes": "4-piston front calipers, vented front discs, rear discs",
-      "frontTrackMm": 1470,
-      "rearTrackMm": 1460,
-      "tires": "205/55R16",
-      "zeroTo100S": 6.3
-    },
+    "stock": 15,
     "testRoad": "Hunterview Dr NW|Huntington Hills|Calgary",
     "torqueNm": 275,
     "weightKg": 1240,
@@ -68,7 +64,7 @@
     "year": 1999
   },
   {
-    "available": false,
+    "available": true,
     "badges": "NISMO lettering on the intercooler, small white HKS decals on the rear quarter windows",
     "buildPs": 304,
     "chassis": "RPS13",
@@ -115,20 +111,15 @@
       "wheels": "Enkei RPF1 18x9.5 +15 5x114.3 3798956515",
       "widebody": "Rocket Bunny V2 +50 mm front 17020384F, +80 mm rear 17020384R"
     },
+    "perPlayer": 1,
     "powerPs": 205,
+    "price": 1000,
     "section": "jdm",
     "springsKgMm": {
       "front": 7,
       "rear": 5
     },
-    "stock": {
-      "brakes": "Vented front discs, rear discs",
-      "frontTrackMm": 1465,
-      "rearTrackMm": 1460,
-      "tires": "205/60R15",
-      "topSpeedKmh": 180,
-      "zeroTo100S": 6.5
-    },
+    "stock": 15,
     "testRoad": "Hunterview Dr NW|Huntington Hills|Calgary",
     "torqueNm": 274,
     "weightKg": 1220,
@@ -136,7 +127,7 @@
     "year": 1996
   },
   {
-    "available": false,
+    "available": true,
     "buildPs": 406,
     "chassis": "ER34",
     "class": "sports",
@@ -182,18 +173,15 @@
       "wheels": "Enkei RPF1 18x9.5 +15 5x114.3 3798956515",
       "widebody": "URAS GT fender kit +40 mm front, +50 mm rear 2R34050"
     },
+    "perPlayer": 1,
     "powerPs": 280,
+    "price": 2000,
     "section": "jdm",
     "springsKgMm": {
       "front": 8,
       "rear": 6
     },
-    "stock": {
-      "brakes": "Vented front and rear discs",
-      "frontTrackMm": 1480,
-      "rearTrackMm": 1470,
-      "tires": "225/45ZR17"
-    },
+    "stock": 15,
     "testRoad": "68 Ave NW|Huntington Hills|Calgary",
     "torqueNm": 343,
     "weightKg": 1410,
@@ -201,7 +189,7 @@
     "year": 1998
   },
   {
-    "available": false,
+    "available": true,
     "buildPs": 385,
     "chassis": "CP9A",
     "class": "sports",
@@ -249,20 +237,15 @@
       "wheels": "Enkei RPF1 18x9.5 +15 5x114.3 3798956515",
       "widebody": "Varis Aero GT +30 mm fender set VAMI-019"
     },
+    "perPlayer": 1,
     "powerPs": 280,
+    "price": 2000,
     "section": "jdm",
     "springsKgMm": {
       "front": 7,
       "rear": 6
     },
-    "stock": {
-      "brakes": "Brembo optional on the RS",
-      "frontTrackMm": 1510,
-      "rearTrackMm": 1505,
-      "tires": "205/60R15",
-      "topSpeedKmh": 180,
-      "zeroTo100S": 5.1
-    },
+    "stock": 15,
     "testRoad": "Hunterdale Rd NW|Huntington Hills|Calgary",
     "torqueNm": 373,
     "weightKg": 1260,
@@ -270,7 +253,7 @@
     "year": 1999
   },
   {
-    "available": false,
+    "available": true,
     "buildPs": 193,
     "chassis": "J-body",
     "class": "compacts",
@@ -294,14 +277,11 @@
     "parts": {
       "supercharger": "GM Performance Parts Eaton M45 kit 12498660"
     },
+    "perPlayer": 1,
     "powerPs": 152,
+    "price": 1000,
     "section": "aftermarket",
-    "stock": {
-      "brakes": "Front discs, 200 mm rear drums",
-      "frontTrackMm": 1463,
-      "rearTrackMm": 1433,
-      "tires": "205/55R16"
-    },
+    "stock": 15,
     "testRoad": "Huntercrest Rd NW|Huntington Hills|Calgary",
     "torqueNm": 210,
     "weightKg": 1214,
@@ -309,7 +289,7 @@
     "year": 2001
   },
   {
-    "available": false,
+    "available": true,
     "badges": "Z24 badges",
     "buildPs": 304,
     "chassis": "J-body",
@@ -345,18 +325,15 @@
       "turbo": "Custom T3/T4 57 trim A/R 0.50/0.63",
       "wheels": "Enkei RPF1 18x8 +35 5x100 3798808035SP"
     },
+    "perPlayer": 1,
     "powerPs": 152,
+    "price": 1000,
     "section": "aftermarket",
     "springsKgMm": {
       "front": 6,
       "rear": 4
     },
-    "stock": {
-      "brakes": "Front discs, 200 mm rear drums",
-      "frontTrackMm": 1463,
-      "rearTrackMm": 1433,
-      "tires": "205/55R16"
-    },
+    "stock": 15,
     "testRoad": "64 Ave NW|64 Ave Corridor|Calgary",
     "torqueNm": 210,
     "weightKg": 1214,

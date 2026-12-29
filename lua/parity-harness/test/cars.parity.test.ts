@@ -6,6 +6,7 @@ import { edgeFade, sampleHeight, surfaceBand } from "../../../calgary-gta/terrai
 import { nissan180sxDrift } from "../../../calgary-gta/vehicles/180sx-rps13-drift.ts";
 import { aftermarketCars } from "../../../calgary-gta/vehicles/aftermarket-cars.ts";
 import { behemothRalliart } from "../../../calgary-gta/vehicles/behemoth-ralliart.ts";
+import { driftBuilds } from "../../../calgary-gta/vehicles/drift-builds.ts";
 import { jdmMarketplace } from "../../../calgary-gta/vehicles/jdm-marketplace.ts";
 import { lancerEvoViDrift } from "../../../calgary-gta/vehicles/lancer-evo-vi-drift.ts";
 import { cavalierZ24Builds } from "../../../calgary-gta/vehicles/cavalier-z24.ts";
@@ -27,7 +28,7 @@ for (const [file, listings] of [["sti-nismo", stiNismoBuilds], ["behemoth-rallia
 test("every car has its poster and road, builds have a sheet, and no model is listed twice", () => {
   const roads = JSON.parse(read("calgary-gta/map/roads-map.json"));
   const sheets = read("behemoth/STI-NISMO.md");
-  const cars = [...behemothRalliart, ...stiNismoBuilds, ...aftermarketCars];
+  const cars = [...behemothRalliart, ...stiNismoBuilds, ...aftermarketCars, ...driftBuilds];
   const models = cars.map((car) => car.model);
   const eight = (list: readonly { model: string; name: string; class: string }[]) =>
     list.filter((car) => car.class === "behemoth").map((car) => [car.model, car.name]);

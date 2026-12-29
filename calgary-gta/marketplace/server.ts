@@ -20,11 +20,12 @@ import { walletOf, walletPlayer, type MarketChain, type MarketSnapshot, type Pur
 import { MarketplaceService, type TradeIntent } from "./service.ts";
 import { aftermarketCars } from "../vehicles/aftermarket-cars.ts";
 import { behemothRalliart } from "../vehicles/behemoth-ralliart.ts";
+import { driftBuilds } from "../vehicles/drift-builds.ts";
 import { stiNismoBuilds } from "../vehicles/sti-nismo.ts";
 import { weaponListings } from "./weapons.ts";
 import type { WalletLogin } from "./wallet-login.ts";
 
-const listings = [...weaponListings, ...behemothRalliart, ...stiNismoBuilds, ...aftermarketCars];
+const listings = [...weaponListings, ...behemothRalliart, ...stiNismoBuilds, ...aftermarketCars, ...driftBuilds];
 const PLAYER = /^[A-Za-z0-9_-]{1,64}$/;
 const MAX_BODY = 4096;
 const MAX_LOGIN_BODY = 32_768; // smart-contract wallets send long signatures
