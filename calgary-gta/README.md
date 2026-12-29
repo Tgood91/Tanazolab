@@ -84,6 +84,7 @@ This is a driving game at its core, tuned for a phone:
 - `vehicles/skyline-er34-drift.lua` / `.ts` hold a 400 hp ER34 Skyline drift build in the same format, also not in the shop yet.
 - `vehicles/180sx-rps13-drift.lua` / `.ts` hold a 300 hp 180SX Type X drift build in the same format, also not in the shop yet.
 - `vehicles/lancer-evo-vi-drift.lua` / `.ts` hold a 380 hp Lancer Evolution VI RS drift build in the same format, also not in the shop yet.
+- `vehicles/cavalier-z24.lua` / `.ts` hold two front-wheel-drive Cavalier Z24 builds, a 190 hp GM supercharger car and a 300 hp turbo car, also not in the shop yet.
 - `marketplace/service.ts` + `ledger.ts` run trades on the server: append-only HMAC ledger, idempotency keys, stock, rate limits, account freeze, daily earn cap. Run one server process per ledger file.
 - To reprice, edit `price` in the listing's `.lua` and `.ts` files and restart the server. Selling back pays today's price or what the player paid, whichever is lower, so a price rise cannot be farmed.
 - `marketplace/server.ts` serves the shop page and API. Try it with `node calgary-gta/marketplace/server.ts --demo` (Node 22.18+). The game server signs players in with `mintSession` and pays them with `service.credit`; neither is reachable over HTTP.
