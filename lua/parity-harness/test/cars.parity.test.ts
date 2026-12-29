@@ -7,6 +7,7 @@ import { nissan180sxDrift } from "../../../calgary-gta/vehicles/180sx-rps13-drif
 import { aftermarketCars } from "../../../calgary-gta/vehicles/aftermarket-cars.ts";
 import { behemothRalliart } from "../../../calgary-gta/vehicles/behemoth-ralliart.ts";
 import { jdmMarketplace } from "../../../calgary-gta/vehicles/jdm-marketplace.ts";
+import { lancerEvoViDrift } from "../../../calgary-gta/vehicles/lancer-evo-vi-drift.ts";
 import { silviaS15Drift } from "../../../calgary-gta/vehicles/silvia-s15-drift.ts";
 import { skylineEr34Drift } from "../../../calgary-gta/vehicles/skyline-er34-drift.ts";
 import { stiNismoBuilds } from "../../../calgary-gta/vehicles/sti-nismo.ts";
@@ -14,7 +15,7 @@ import { stiNismoBuilds } from "../../../calgary-gta/vehicles/sti-nismo.ts";
 const root = new URL("../../../", import.meta.url);
 const read = (path: string) => readFileSync(new URL(path, root), "utf8");
 
-for (const [file, listings] of [["sti-nismo", stiNismoBuilds], ["behemoth-ralliart", behemothRalliart], ["aftermarket-cars", aftermarketCars], ["silvia-s15-drift", silviaS15Drift], ["skyline-er34-drift", skylineEr34Drift], ["180sx-rps13-drift", nissan180sxDrift]] as const) {
+for (const [file, listings] of [["sti-nismo", stiNismoBuilds], ["behemoth-ralliart", behemothRalliart], ["aftermarket-cars", aftermarketCars], ["silvia-s15-drift", silviaS15Drift], ["skyline-er34-drift", skylineEr34Drift], ["180sx-rps13-drift", nissan180sxDrift], ["lancer-evo-vi-drift", lancerEvoViDrift]] as const) {
   test(`${file}.lua and ${file}.ts hold the same cars`, () => {
     const rows = read(`calgary-gta/vehicles/${file}.lua`).match(/^ {2}\{.*\},$/gm) ?? [];
     const lua = rows.map((row) => JSON.parse(row.trim().slice(0, -1).replace(/(\w+) = /g, '"$1": ')));
