@@ -58,7 +58,7 @@
     "perPlayer": 1,
     "powerPs": 250,
     "price": 2000,
-    "section": "jdm",
+    "section": "aftermarket",
     "springsKgMm": {
       "front": 8,
       "rear": 6
@@ -129,7 +129,7 @@
     "perPlayer": 1,
     "powerPs": 205,
     "price": 1000,
-    "section": "jdm",
+    "section": "aftermarket",
     "springsKgMm": {
       "front": 7,
       "rear": 5
@@ -197,7 +197,7 @@
     "perPlayer": 1,
     "powerPs": 280,
     "price": 2000,
-    "section": "jdm",
+    "section": "aftermarket",
     "springsKgMm": {
       "front": 8,
       "rear": 6
@@ -269,7 +269,7 @@
     "perPlayer": 1,
     "powerPs": 280,
     "price": 2000,
-    "section": "jdm",
+    "section": "aftermarket",
     "springsKgMm": {
       "front": 7,
       "rear": 6
