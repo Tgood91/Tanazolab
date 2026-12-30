@@ -236,3 +236,10 @@ test("/healthz answers with the server's state, and without a session", async ()
     await Promise.all([server, bare].map((s) => new Promise((resolve) => s.close(resolve))));
   }
 });
+
+test("every car's section has a tab in the shop, so none is hidden", () => {
+  const page = readFileSync(new URL("./shop.html", import.meta.url), "utf8");
+  for (const car of [...behemothRalliart, ...stiNismoBuilds, ...aftermarketCars, ...driftBuilds]) {
+    assert.ok(page.includes(`data-dept="${car.section}"`), `${car.model}: no tab for section ${car.section}`);
+  }
+});

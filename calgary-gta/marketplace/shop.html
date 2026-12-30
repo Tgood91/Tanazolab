@@ -46,7 +46,7 @@
   #status { position: fixed; inset: auto 16px 16px; margin: auto; width: fit-content; max-width: calc(100% - 32px); padding: 10px 16px; background: #06222c; border: 1px solid var(--cyan); border-radius: 4px; }
   #status:empty { display: none; }
   #status.bad { background: #2c0f0a; border-color: var(--bad); }
-  nav { display: flex; gap: 8px; }
+  nav { display: flex; flex-wrap: wrap; gap: 8px; }
   nav button { background: transparent; color: var(--text); border-color: var(--line); }
   nav button[aria-pressed="true"] { background: var(--gold); border-color: var(--gold); color: #2a1f04; }
   .empty { color: var(--muted); }
@@ -58,7 +58,8 @@
   <span class="balance" id="balance"></span>
   <nav aria-label="Departments">
     <button type="button" data-dept="weapons" aria-pressed="true">Weapons</button>
-    <button type="button" data-dept="cars" aria-pressed="false">Export marketplaces</button>
+    <button type="button" data-dept="jdm" aria-pressed="false">JDM</button>
+    <button type="button" data-dept="aftermarket" aria-pressed="false">Aftermarket</button>
   </nav>
   <input id="search" type="search" placeholder="Search" aria-label="Search this department">
 </header>
@@ -75,6 +76,7 @@ const REASONS = {
   account_frozen: "Your account is frozen. Contact an admin.",
   unauthorized: "Your session ended. Reopen the shop from the game.",
 };
+const TITLES = { weapons: "Calgary Arms", jdm: "Calgary JDM", aftermarket: "Calgary Aftermarket" };
 const $ = (id) => document.getElementById(id);
 const silver = (n) => `${n.toLocaleString("en-CA")} Silver`;
 const pendingKeys = new Map();
@@ -168,10 +170,9 @@ function card(item) {
 function render() {
   $("balance").textContent = account ? silver(account.balance) : "Browsing only";
   const search = $("search").value.trim().toLowerCase();
-  const cars = department === "cars";
-  $("title").textContent = cars ? "Calgary JDM" : "Calgary Arms";
+  $("title").textContent = TITLES[department];
   for (const tab of document.querySelectorAll("nav button")) tab.setAttribute("aria-pressed", tab.dataset.dept === department);
-  const shown = listings.filter((item) => !item.ammoFor && !!item.model === cars
+  const shown = listings.filter((item) => !item.ammoFor && (item.model ? item.section : "weapons") === department
     && [item.name, item.class, item.maker, item.year, item.chassis, item.engine].join(" ").toLowerCase().includes(search));
   $("shop").replaceChildren(...(shown.length ? shown.map(card) : [el("p", { className: "empty", textContent: "Nothing here matches that search." })]));
 }
