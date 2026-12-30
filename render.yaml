@@ -19,7 +19,7 @@ services:
     buildCommand: cd marketplace && npm ci
     startCommand: node marketplace/server.ts
     healthCheckPath: /
-    autoDeployTrigger: commit
+    autoDeployTrigger: "off" # Deploy by hand from the Render dashboard.
     envVars:
       # Signs the ledger and shop sessions. Changing it makes the saved ledger unreadable.
       - key: MARKETPLACE_SECRET
