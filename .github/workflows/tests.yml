@@ -27,9 +27,67 @@ jobs:
         working-directory: lua/parity-harness
         run: lua5.4 src/dump-drift-builds.lua | diff - golden/drift-builds.json
 
-      # The three on-chain tests skip themselves without an RPC URL.
+      # The three on-chain tests skip themselves here; the contracts job runs them.
       - name: Marketplace tests
         working-directory: calgary-gta/marketplace
         run: |
           npm ci
           npm test
+
+  contracts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Install Foundry 1.7.1
+        run: |
+          npm install --no-save --prefix "$RUNNER_TEMP/foundry" @foundry-rs/forge-linux-amd64@1.7.1 @foundry-rs/anvil-linux-amd64@1.7.1
+          echo "$RUNNER_TEMP/foundry/node_modules/@foundry-rs/forge-linux-amd64/bin" >> "$GITHUB_PATH"
+          echo "$RUNNER_TEMP/foundry/node_modules/@foundry-rs/anvil-linux-amd64/bin" >> "$GITHUB_PATH"
+      - name: Build contracts
+        working-directory: contracts
+        run: |
+          npm ci
+          forge build
+      - name: Contract tests
+        working-directory: contracts
+        run: forge test --no-match-path 'test/*.fork.t.sol'
+      # Deploys the built contracts to a throwaway local chain, so nothing real is sent.
+      - name: On-chain marketplace tests
+        working-directory: calgary-gta/marketplace
+        env:
+          ANVIL_RPC_URL: http://127.0.0.1:8545
+        run: |
+          npm ci
+          anvil --chain-id 84532 --slots-in-an-epoch 1 --silent &
+          timeout 30 bash -c 'until (echo > /dev/tcp/127.0.0.1/8545) 2>/dev/null; do sleep 0.2; done'
+          node --test chain.test.ts
+
+  # Simulates against real USDC on Base. On its own because the public RPCs are rate-limited:
+  # a 429 here is the RPC, not the contracts.
+  fork:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Install Foundry 1.7.1
+        run: |
+          npm install --no-save --prefix "$RUNNER_TEMP/foundry" @foundry-rs/forge-linux-amd64@1.7.1
+          echo "$RUNNER_TEMP/foundry/node_modules/@foundry-rs/forge-linux-amd64/bin" >> "$GITHUB_PATH"
+      - name: Build contracts
+        working-directory: contracts
+        run: |
+          npm ci
+          forge build
+      - name: Fork tests
+        working-directory: contracts
+        env:
+          BASE_RPC_URL: https://mainnet.base.org
+          BASE_SEPOLIA_RPC_URL: https://sepolia.base.org
+        run: forge test --match-path 'test/*.fork.t.sol' --compute-units-per-second 50
